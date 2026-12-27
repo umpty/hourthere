@@ -48,6 +48,8 @@ func soak(minutes: Double) -> Never {
         passed, Double(now.bytes) / 1e6, now.seconds - first.seconds, moves, reopened))
   }
   picture("soak")
+  let leaks = run("/usr/bin/leaks", "--quiet", "\(process)")
+  print(leaks.split(separator: "\n").filter { $0.contains("leaks for") }.joined(separator: "\n"))
   check("the panel was open and in use", moves > 1000 && reopened >= moves / 300)
   let early = sizes.dropFirst(5).prefix(5).max() ?? 0
   let late = sizes.suffix(5).max() ?? .infinity
