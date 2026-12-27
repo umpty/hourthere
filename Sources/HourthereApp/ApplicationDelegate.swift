@@ -28,6 +28,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
       changed: { clock.refresh() }, displaySlept: { clock.isDisplayAsleep = $0 })
     show(clock.menuBar)
     application.presenceChanged = { NSApp.setActivationPolicy($0 ? .regular : .accessory) }
+    application.askForFront = Self.askForFront
     application.start()
   }
 
@@ -50,6 +51,12 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
   }
 
   @objc private func showSettings() { application.showSettings(nil) }
+
+  private static func askForFront() {
+    let configuration = NSWorkspace.OpenConfiguration()
+    configuration.activates = true
+    NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+  }
 
   /// The copy that was opened last stays, so that a new version takes over from the old one.
   private func endOtherCopies() {

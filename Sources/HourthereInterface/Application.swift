@@ -4,11 +4,12 @@ package import HourthereCore
 /// Connects the parts.
 package final class Application {
   package let clock: ClockModel
-  package private(set) lazy var settings = SettingsWindow(clock: clock, login: login) {
-    [weak self] in self?.presenceChanged($0)
-  }
+  package private(set) lazy var settings = SettingsWindow(
+    clock: clock, login: login, presenceChanged: { [weak self] in self?.presenceChanged($0) },
+    askForFront: { [weak self] in self?.askForFront() })
   /// Whether there is a window, which gives the application a place in the Dock and the menus above.
   package var presenceChanged: (Bool) -> Void = { _ in }
+  package var askForFront: () -> Void = {}
   package private(set) lazy var panel = Panel(model: clock, actions: actions)
   private let store: PreferencesStore
   private let login: LoginModel

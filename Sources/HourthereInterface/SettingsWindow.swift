@@ -22,10 +22,14 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
   private let places: PlacesModel
   private let login: LoginModel
   private let presenceChanged: (Bool) -> Void
+  private let askForFront: () -> Void
+  private var isComing = false
 
   package init(
-    clock: ClockModel, login: LoginModel, presenceChanged: @escaping (Bool) -> Void
+    clock: ClockModel, login: LoginModel, presenceChanged: @escaping (Bool) -> Void,
+    askForFront: @escaping () -> Void
   ) {
+    self.askForFront = askForFront
     self.presenceChanged = presenceChanged
     places = PlacesModel(clock: clock)
     self.login = login
@@ -78,10 +82,15 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
     }
   }
 
-  /// At the start and while the panel closes, macOS turns the first request to be in front down.
+  /// macOS turns the request of a program without a place in the Dock down when it has just started. The system is asked
+  /// to open the program once more then, which it does in front.
   private func comeToFront() async {
+    guard !isComing else { return }
+    isComing = true
+    defer { isComing = false }
+    try? await Task.sleep(for: Theme.Duration.attempt)
+    if !NSApp.isActive { askForFront() }
     for _ in 0..<Self.mostAttempts where window.isVisible && !NSApp.isActive {
-      NSRunningApplication.current.activate(options: .activateAllWindows)
       try? await Task.sleep(for: Theme.Duration.attempt)
     }
     if window.isVisible { window.makeKey() }

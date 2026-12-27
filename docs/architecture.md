@@ -38,6 +38,8 @@ The list of cities is part of the program and is only read while somebody search
 
 **A change of the Mac.** The clock is set, the time zone or the language changes, the Mac or its display wakes up: macOS tells it, and the same refresh runs. Foundation keeps the time zone of the Mac in memory, so that is let go of first.
 
+**A click.** Both buttons of the mouse open the panel and close it. There is no menu of the system: opened from a button, it takes the end of the click, and the button then waits for that end and holds up the whole program.
+
 **Another moment.** The slider covers one day at home, from its first to its last quarter of an hour in time that really passes. So the hour that does not exist in spring cannot be chosen, and the hour that comes twice in autumn is there twice. The menu bar stays in the present, and closing the panel ends it.
 
 **A changing difference.** The difference is looked at for each of the next 14 days. One that is another a day later still is announced with the date at home on which it starts. Zones that change in the same night differ for an hour or a few, and that is left out.
