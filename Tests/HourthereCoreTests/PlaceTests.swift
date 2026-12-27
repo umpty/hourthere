@@ -12,6 +12,16 @@ struct PlaceTests {
     #expect(place.fullName == "Tokyo, Japan")
   }
 
+  @Test func always_says_which_clock_it_is_outside_the_menu_bar() {
+    let place = Place(zoneName: "Asia/Tokyo", city: "Tokyo", label: "Office")
+    #expect(place.lead == .own && place.menuBarLead == "Office")
+    #expect(place.spokenName == "Office, Tokyo")
+    let plain = place.leading(with: .nothing)
+    #expect(plain.title == "Tokyo" && plain.menuBarLead == nil && plain.spokenName == "Tokyo")
+    #expect(place.leading(with: .name).menuBarLead == "Tokyo")
+    #expect(plain.leading(with: .own).menuBarLead == "Office")
+  }
+
   @Test func keeps_a_label_on_one_short_line() {
     let place = Place(zoneName: "UTC", city: "UTC")
     #expect(place.labelled("a\nb\tc").label == "a b c")
@@ -96,7 +106,30 @@ struct PreferencesTests {
     storage.values["places"] = Data(first.utf8)
     let places = PreferencesStore(storage: storage).current.places
     #expect(places.map(\.title) == ["Osaka"])
+    #expect(places.map(\.menuBarLead) == ["Osaka"])
     #expect(storage.values["unreadablePlaces"] == nil)
+  }
+
+  /// The second package had an own label or none, and none meant the name.
+  @Test func takes_over_the_labels_of_before_there_was_a_choice() {
+    func stored(_ label: String) -> String {
+      #"{"id":"\#(UUID())","zoneName":"Asia/Tokyo","city":"Tokyo","area":"Japan","label":"\#(label)","isInMenuBar":true}"#
+    }
+    storage.values["places"] = Data("[\(stored("")),\(stored("NYC")),\(stored("  "))]".utf8)
+    let store = PreferencesStore(storage: storage)
+    #expect(store.current.places.map(\.menuBarLead) == ["Tokyo", "NYC", "Tokyo"])
+    store.update { $0.places[1] = $0.places[1].leading(with: .nothing) }
+    let again = PreferencesStore(storage: storage).current.places
+    #expect(again.map(\.menuBarLead) == ["Tokyo", nil, "Tokyo"])
+    #expect(storage.values["unreadablePlaces"] == nil)
+  }
+
+  @Test func a_choice_of_a_newer_version_does_not_lose_the_place() {
+    let newer =
+      #"[{"id":"\#(UUID())","zoneName":"Asia/Tokyo","city":"Tokyo","lead":"flag"},{"id":"\#(UUID())","zoneName":"UTC","city":"UTC","lead":7}]"#
+    storage.values["places"] = Data(newer.utf8)
+    let places = PreferencesStore(storage: storage).current.places
+    #expect(places.map(\.menuBarLead) == ["Tokyo", "UTC"])
   }
 
   @Test func has_an_end() {

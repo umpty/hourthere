@@ -20,6 +20,13 @@ package final class PlacesModel {
     change("Remove Place") { $0.removeAll { ids.contains($0.id) } }
   }
 
+  package func lead(_ id: Place.ID, with lead: Place.Lead) {
+    change("Change Label") { places in
+      guard let index = places.firstIndex(where: { $0.id == id }) else { return }
+      places[index] = places[index].leading(with: lead)
+    }
+  }
+
   package func label(_ id: Place.ID, _ text: String) {
     change("Change Label") { places in
       guard let index = places.firstIndex(where: { $0.id == id }) else { return }
@@ -88,12 +95,16 @@ package struct PlacesView: View {
   package var body: some View {
     VStack(spacing: 0) {
       Table(of: Place.self, selection: $selection) {
-        TableColumn("Label") { place in LabelField(place: place, model: model) }
-          .width(Theme.Size.labelColumn)
         TableColumn("Place") { place in
           Text(place.zone == nil ? "\(place.fullName): unknown time zone" : place.fullName)
             .lineLimit(1).truncationMode(.tail).help(place.zoneName)
         }
+        TableColumn("Label") { place in LeadPicker(place: place, model: model) }
+          .width(Theme.Size.leadColumn)
+        TableColumn("Own Text") { place in
+          if place.lead == .own { LabelField(place: place, model: model) }
+        }
+        .width(Theme.Size.labelColumn)
         TableColumn("Menu Bar") { place in
           Toggle(
             "\(place.title) in menu bar",
@@ -166,6 +177,24 @@ package struct PlacesView: View {
   }
 }
 
+/// What stands before the time in the menu bar.
+private struct LeadPicker: View {
+  let place: Place
+  let model: PlacesModel
+
+  var body: some View {
+    Picker(
+      "Label of \(place.city)",
+      selection: Binding(get: { place.lead }, set: { model.lead(place.id, with: $0) })
+    ) {
+      Text("Place Name").tag(Place.Lead.name)
+      Text("Own Text").tag(Place.Lead.own)
+      Text("None").tag(Place.Lead.nothing)
+    }
+    .labelsHidden().pickerStyle(.menu).controlSize(.small)
+  }
+}
+
 /// Keeps what is typed until the field is left, so that one label is one step to undo.
 private struct LabelField: View {
   let place: Place
@@ -174,8 +203,8 @@ private struct LabelField: View {
   @FocusState private var isFocused: Bool
 
   var body: some View {
-    TextField("Label of \(place.city)", text: $text, prompt: Text(place.city))
-      .labelsHidden().textFieldStyle(.plain).focused($isFocused)
+    TextField("Own text of \(place.city)", text: $text)
+      .labelsHidden().textFieldStyle(.roundedBorder).controlSize(.small).focused($isFocused)
       .onSubmit(save)
       .onChange(of: isFocused) { if !isFocused { save() } }
       .onChange(of: place.label, initial: true) { text = place.label }
@@ -183,7 +212,9 @@ private struct LabelField: View {
   }
 
   private func save() {
-    if text != place.label { model.label(place.id, text) }
+    // The field also goes away when something else is chosen, and that choice stays.
+    let isOwn = model.places.first { $0.id == place.id }?.lead == .own
+    if text != place.label, isOwn { model.label(place.id, text) }
     text = place.labelled(text).label
   }
 }

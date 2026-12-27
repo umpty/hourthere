@@ -182,7 +182,27 @@ struct MenuBarTextTests {
   @Test func shows_the_chosen_places_with_the_day_mark() throws {
     let text = try text(places)
     #expect(text.title == "NYC 10:30\u{2003}Tokyo 00:30+1")
-    #expect(text.spoken == "NYC, 10:30; Tokyo, 00:30, tomorrow")
+    #expect(text.spoken == "NYC, New York, 10:30; Tokyo, 00:30, tomorrow")
+  }
+
+  @Test func shows_only_the_time_when_nothing_is_wanted_before_it() throws {
+    let plain = places.map { $0.leading(with: .nothing) }
+    let text = try text(plain)
+    #expect(text.title == "10:30\u{2003}00:30+1")
+    #expect(text.spoken == "New York, 10:30; Tokyo, 00:30, tomorrow")
+    #expect(try self.text([plain[1]]).title == "00:30+1")
+    #expect(try self.text([plain[1]]) { $0.date = .weekday }.title == "Mon 00:30+1")
+    let unknown = Place(zoneName: "Mars/Olympus", city: "Olympus", lead: .nothing)
+    #expect(try self.text([unknown]).title == "--:--")
+    #expect(try self.text([unknown]).spoken == "Olympus, --:--")
+  }
+
+  @Test func an_empty_own_text_is_nothing_and_a_long_one_is_cut() throws {
+    for empty in ["", "   ", "\n", "\u{200B}"] {
+      #expect(try text([places[1].labelled(empty)]).title == "00:30+1")
+    }
+    let long = try text([places[1].labelled(String(repeating: "m", count: 500))]).title
+    #expect(long == String(repeating: "m", count: Place.longestLabel) + " 00:30+1")
   }
 
   @Test func shows_seconds_and_dates_when_asked() throws {

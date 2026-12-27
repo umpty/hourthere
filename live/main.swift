@@ -172,9 +172,11 @@ if let process = running()?.processIdentifier, let used = measure(process, for: 
 quit()
 
 // Seconds: how long after the clock of the Mac the text follows.
-set("[\(place("UTC", "UTC", 1))]", seconds: true)
+let onlyTime = place("UTC", "UTC", 1).replacingOccurrences(
+  of: "}", with: ",\"lead\":\"nothing\"}")
+set("[\(onlyTime)]", seconds: true)
 open()
-check("the seconds are in the menu bar", waitFor(20) { title().contains("UTC") } != nil, title())
+check("the seconds are in the menu bar", waitFor(20) { title().count == 8 } != nil, title())
 wait(2)
 var lags: [Double] = []
 var early = 0
@@ -183,7 +185,7 @@ for _ in 0..<60 {
   guard waitFor(3, { title() != old }) != nil else { break }
   let now = Date()
   let shown = title()
-  if shown != "UTC \(clock("UTC", "HH:mm:ss", now))" { early += 1 }
+  if shown != clock("UTC", "HH:mm:ss", now) { early += 1 }
   lags.append(now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1) * 1000)
 }
 lags.sort()

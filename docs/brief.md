@@ -37,7 +37,7 @@ Swift, because it is an application for macOS only that has to feel like a part 
 
 ## Scope
 
-- One or more places in the menu bar, each with an own short label.
+- One or more places in the menu bar, each with its name, an own short text or only the time.
 - 12 or 24 hours, seconds, the weekday or the date, and a mark for another day.
 - A panel with all places, their difference, and the change of it.
 - A slider and a field for another time and day.

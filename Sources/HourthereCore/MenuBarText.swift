@@ -20,11 +20,16 @@ package struct MenuBarText: Equatable, Sendable {
   ) {
     let shown = places.filter(\.isInMenuBar)
     struct Reading {
-      let words: [String]
+      let lead: String?
+      let name: String
+      let clock: [String]
       let days: Int
     }
     func read(_ place: Place) -> Reading {
-      guard let zone = place.zone else { return Reading(words: [place.title, "--:--"], days: 0) }
+      guard let zone = place.zone else {
+        return Reading(
+          lead: place.menuBarLead, name: place.spokenName, clock: ["--:--"], days: 0)
+      }
       let time = style.time(date, in: zone, withSeconds: preferences.showsSeconds)
       let day: String? =
         switch preferences.date {
@@ -33,18 +38,19 @@ package struct MenuBarText: Equatable, Sendable {
         case .full: style.day(date, in: zone)
         }
       return Reading(
-        words: [place.title, day, time].compactMap(\.self),
+        lead: place.menuBarLead, name: place.spokenName, clock: [day, time].compactMap(\.self),
         days: Difference(of: zone, to: home, at: date).days)
     }
     let readings = shown.map(read)
     pieces = readings.enumerated().flatMap { index, reading in
       let gap = index == 0 ? "" : Self.gap
-      let words = Piece(text: gap + reading.words.joined(separator: " "), isMark: false)
+      let text = ([reading.lead].compactMap(\.self) + reading.clock).joined(separator: " ")
+      let words = Piece(text: gap + text, isMark: false)
       return reading.days == 0
         ? [words] : [words, Piece(text: Words.dayMark(reading.days), isMark: true)]
     }
     spoken = readings.map {
-      ($0.words + [Words.spokenDay($0.days)].compactMap(\.self)).joined(separator: ", ")
+      ([$0.name] + $0.clock + [Words.spokenDay($0.days)].compactMap(\.self)).joined(separator: ", ")
     }.joined(separator: "; ")
   }
 }

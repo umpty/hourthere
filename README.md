@@ -37,7 +37,9 @@ The button behind a time copies only that one: `00:30 Tokyo, Mon 28 Dec (UTC+9)`
 
 ## Configuration
 
-Settings, Places has the list: an own short label, whether it is in the menu bar, and the order, by dragging or with ⌥⌘↑ and ⌥⌘↓. ⌫ removes a place and ⌘Z brings it back.
+Settings, Places has the list: what stands before the time in the menu bar, whether it is there at all, and the order, by dragging or with ⌥⌘↑ and ⌥⌘↓. ⌫ removes a place and ⌘Z brings it back.
+
+Before the time stands the name of the place, an own text of up to 24 characters, or nothing. The panel and VoiceOver always have the name.
 
 Settings, General has 12 or 24 hours, seconds, the weekday or date in the menu bar, opening at login, and a shortcut that opens the panel from every program. There is none until you choose one. Without seconds hourthere wakes up once a minute, and not at all when there is nothing to show.
 

@@ -214,7 +214,8 @@ struct PlacesModelTests {
     let entry = try #require(CityCatalog(locale: Locale(identifier: "en_GB")).search("lima").first)
     let steps: [() -> Void] = [
       { model.add(entry) }, { model.moveUp(tokyo.id) }, { model.moveDown(york.id) },
-      { model.label(york.id, "East") }, { model.setInMenuBar(tokyo.id, false) },
+      { model.label(york.id, "East") }, { model.lead(york.id, with: .nothing) },
+      { model.setInMenuBar(tokyo.id, false) },
       { model.move(mumbai.id, to: 0) }, { model.remove([tokyo.id, york.id]) },
     ]
     for body in steps {

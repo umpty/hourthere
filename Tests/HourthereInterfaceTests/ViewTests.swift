@@ -63,7 +63,7 @@ struct ViewTests {
   @Test(arguments: [false, true])
   func draws_the_settings(dark: Bool) throws {
     let look = dark ? "dark" : "light"
-    let desk = try Desk(places: [york, tokyo, mumbai, kathmandu])
+    let desk = try Desk(places: [york, tokyo.leading(with: .nothing), mumbai, kathmandu])
     let window = desk.application.settings.window
     window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     for page in SettingsPage.allCases {
@@ -226,6 +226,32 @@ struct ViewTests {
       nextReport = nextReport.addingTimeInterval(minutes * 6)
     }
     #expect(last < early + early / 5)
+  }
+
+  @Test(arguments: [false, true])
+  func draws_the_menu_bar(dark: Bool) throws {
+    let choices: [(String, [Place])] = [
+      ("names", [york, tokyo]),
+      ("only-time", [york, tokyo, mumbai, kathmandu].map { $0.leading(with: .nothing) }),
+      ("mixed", [york, tokyo.leading(with: .nothing), kathmandu]),
+    ]
+    for (name, places) in choices {
+      var shown = places
+      for index in shown.indices { shown[index].isInMenuBar = true }
+      let label = NSTextField(
+        labelWithAttributedString: try Desk(places: shown).clock.menuBar.attributed)
+      label.textColor = .labelColor
+      let window = Pictures.window(label, dark: dark)
+      #expect(window.frame.width > 40)
+      try Pictures.draw(window, "bar-\(name)-\(dark ? "dark" : "light")")
+    }
+  }
+
+  @Test func the_panel_keeps_the_name_of_a_clock_without_one() throws {
+    let desk = try Desk(places: [tokyo.leading(with: .nothing)])
+    #expect(desk.clock.menuBar.title == "00:30+1")
+    #expect(desk.clock.rows.first?.place.title == "Tokyo")
+    #expect(desk.clock.menuBar.spoken == "Tokyo, 00:30, tomorrow")
   }
 
   @Test func closing_the_settings_leaves_the_dock() throws {

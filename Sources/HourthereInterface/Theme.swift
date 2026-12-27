@@ -19,7 +19,8 @@ enum Theme {
     static let row: CGFloat = 48
     /// More places than this scroll.
     static let mostRows = 8
-    static let settings = CGSize(width: 480, height: 320)
+    static let settings = CGSize(width: 600, height: 320)
+    static let leadColumn: CGFloat = 112
     static let labelColumn: CGFloat = 128
     static let switchColumn: CGFloat = 72
     static let adder = CGSize(width: 320, height: 320)
