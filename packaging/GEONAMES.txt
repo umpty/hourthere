@@ -1,0 +1,5 @@
+The list of cities is made from the files cities15000 and admin1CodesASCII of GeoNames, https://www.geonames.org,
+under the Creative Commons Attribution 4.0 License, https://creativecommons.org/licenses/by/4.0/.
+It was cut down to the capitals of countries, the capitals of regions with at least 15,000 people, cities with at least
+100,000 people, and in the United States, Canada and Australia with at least 50,000. Of these it has the names, without
+case, accents and spaces where they are other names, the country, the region and the time zone.

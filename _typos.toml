@@ -1,0 +1,7 @@
+[files]
+extend-exclude = ["Sources/HourthereCore/CityList.swift"]
+
+[default.extend-words]
+numer = "numer"
+BA = "BA"
+ist = "ist"
