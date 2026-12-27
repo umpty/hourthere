@@ -55,12 +55,14 @@ package struct Shift: Equatable, Sendable {
     return nil
   }
 
-  /// The minute at which the difference of `early` ends.
+  /// The minute from which the difference is that of `late`. Two changes can lie in one hour, as in Lord Howe and Sydney.
   private static func change(between early: Date, and late: Date, _ seconds: (Date) -> Int) -> Date
   {
-    let old = seconds(early)
-    var minute = Tick.next(after: early, every: .minute)
-    while minute < late, seconds(minute) == old { minute = minute.addingTimeInterval(60) }
+    let then = seconds(late)
+    var minute = Tick.next(after: late, every: .minute).addingTimeInterval(-60)
+    while minute.addingTimeInterval(-60) > early, seconds(minute.addingTimeInterval(-60)) == then {
+      minute = minute.addingTimeInterval(-60)
+    }
     return minute
   }
 }

@@ -111,10 +111,14 @@ package struct CityCatalog: Sendable {
     var results = Results(limit: limit)
     results.add(Self.offset(text).map { [$0] } ?? [])
     results.add(zoneMatches(text, query))
+    if let meant = OtherNames.meant[text.lowercased()] {
+      results.add((byName[meant] ?? []).map { items[$0].entry })
+    }
     let named = Set(countries.filter { $0.value.contains(query) }.keys)
     let sameName = (byName[query] ?? []).map { items[$0] }
     // Jamaica is a country before it is a part of New York.
     results.add(sameName.filter { named.isEmpty || named.contains($0.country) }.map(\.entry))
+    results.add(qualified(words))
     let inCountry = named.isEmpty ? [] : items.filter { named.contains($0.country) }
     results.add(inCountry.prefix(1).map(\.entry))
     if results.isFull { return results.entries }
@@ -137,6 +141,39 @@ package struct CityCatalog: Sendable {
     }
     for entries in found { results.add(entries) }
     return results.entries
+  }
+
+  /// A city with what lies around it: `ontario, ca`, `portland maine` or `bombay, india`. A state counts before a
+  /// country, because CA is both, and the name itself before other names.
+  private func qualified(_ words: [String]) -> [Entry] {
+    guard words.count > 1 else { return [] }
+    var found: [[Entry]] = Array(repeating: [], count: 4)
+    for split in 1..<words.count {
+      let name = words[..<split].joined()
+      let around = words[split...].joined()
+      let bytes = Array(name.utf8)
+      let bit = bytes.count < 2 ? UInt64.max : Self.bit(bytes[0], bytes[1])
+      let inCountry = Set(
+        countries.filter { $0.key.lowercased() == around || $0.value.contains(around) }.keys)
+      for item in items where item.name == name || item.starts & bit != 0 {
+        let isInRegion = isRegion(of: item, around)
+        guard isInRegion || inCountry.contains(item.country) else { continue }
+        let isName = item.name == name
+        guard isName || Self.match(bytes, in: item.others) == .whole else { continue }
+        found[(isName ? 0 : 2) + (isInRegion ? 0 : 1)].append(item.entry)
+      }
+    }
+    return Array(found.joined())
+  }
+
+  /// Whether `text` is the region of `item` or its code, also with the country behind it.
+  private func isRegion(of item: Item, _ text: String) -> Bool {
+    [item.code, item.region].contains { region in
+      guard !region.isEmpty, text.hasPrefix(region) else { return false }
+      let rest = String(text.dropFirst(region.count))
+      return rest.isEmpty || rest == item.country.lowercased()
+        || countries[item.country]?.contains(rest) == true
+    }
   }
 
   /// Different entries in the order they came.
@@ -233,7 +270,7 @@ package struct CityCatalog: Sendable {
     if Self.coordinated.contains(query) {
       return [Entry(city: "UTC", area: "", zoneName: "UTC")]
     }
-    let zones = OtherNames.times[query] ?? Self.zone(named: text).map { [$0] } ?? []
+    let zones = OtherNames.times[query] ?? zone(named: text).map { [$0] } ?? []
     // A city with this very name is meant before a time that hardly anybody writes this way.
     guard byName[query] == nil else { return [] }
     return zones.compactMap { zone in
@@ -244,10 +281,25 @@ package struct CityCatalog: Sendable {
     }
   }
 
-  private static func zone(named text: String) -> String? {
-    guard text.contains("/") else { return nil }
+  /// The zone with this name in the list of cities, in macOS, or in the table of old names.
+  private func zone(named text: String) -> String? {
     let name = text.trimmingCharacters(in: .whitespaces).replacing(" ", with: "_").lowercased()
-    return TimeZone.knownTimeZoneIdentifiers.first { $0.lowercased() == name }
+    func isMeant(_ zone: String) -> Bool { zone.lowercased() == name }
+    if name.contains("/") {
+      if let item = items.first(where: { isMeant($0.entry.zoneName) }) {
+        return item.entry.zoneName
+      }
+      let known = TimeZone.knownTimeZoneIdentifiers.first(where: isMeant)
+      if let known, !OtherNames.formerZones.contains(known) { return known }
+    }
+    // Iceland is an old name too, of a zone that is now called after Abidjan. The country is meant.
+    let key = SearchText.key(text)
+    if countries.values.contains(where: { $0.contains(key) }) { return nil }
+    for line in ZoneLinks.text.split(separator: "\n") {
+      let names = line.split(separator: " ").map(String.init)
+      if names.count == 2, isMeant(names[0]) { return names[1] }
+    }
+    return nil
   }
 
   /// `UTC+1`, `gmt -3:30` and `+0545` as a place without summer time.

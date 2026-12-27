@@ -44,7 +44,7 @@ The list of cities is part of the program and is only read while somebody search
 
 **A search.** First everything that has the name itself: an offset from UTC or a short name of a time, then cities, countries and regions, each larger city first. When a name means several of these, one of each comes before the rest. After that other names, names that start with the text, and names of which every word fits. Case, accents, spaces, hyphens and apostrophes do not count.
 
-**The shortcut.** It is registered with Carbon, the only public way that needs no permission. macOS refuses one that another program holds, and the settings say so.
+**The shortcut.** It is registered with Carbon, the only public way that needs no permission. macOS refuses one that another program holds for itself alone, and one of macOS, and the settings say so. When the other program shares its keys, both get them.
 
 **A changing difference.** The difference is looked at for every hour of the next 14 days. One that lasts a day or longer is announced with the date at home on which it starts. Zones that change in the same night differ for an hour or a few, and that is left out.
 

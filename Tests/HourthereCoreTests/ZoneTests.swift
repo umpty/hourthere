@@ -132,6 +132,19 @@ struct DifferenceTests {
     #expect(Shift.next(of: york, to: amsterdam, after: change) == nil)
   }
 
+  /// Lord Howe changes by half an hour, half an hour before Sydney does.
+  @Test func announces_a_change_at_every_minute_of_looking() throws {
+    let (howe, sydney) = (try zone("Australia/Lord_Howe"), try zone("Australia/Sydney"))
+    let spring = Shift(date: try moment("2027-10-02T16:00:00Z"), seconds: 0)
+    let autumn = Shift(date: try moment("2027-04-03T16:00:00Z"), seconds: 1800)
+    for minutes in 40...160 {
+      for shift in [spring, autumn] {
+        let date = shift.date.addingTimeInterval(Double(-minutes) * 60 - 7)
+        #expect(Shift.next(of: howe, to: sydney, after: date) == shift, "\(minutes) minutes before")
+      }
+    }
+  }
+
   @Test func looks_exactly_two_weeks_ahead() throws {
     let (york, amsterdam) = (try zone("America/New_York"), try zone("Europe/Amsterdam"))
     let change = try moment("2027-03-14T07:00:00Z")
