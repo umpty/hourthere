@@ -1,3 +1,4 @@
+import AppKit
 package import HourthereCore
 package import SwiftUI
 
@@ -9,7 +10,6 @@ package struct AddView: View {
   @State private var text: String
   @State private var results: [CityCatalog.Entry] = []
   @State private var selection: CityCatalog.Entry.ID?
-  @FocusState private var isFocused: Bool
 
   package init(
     clock: ClockModel, catalog: CityCatalog? = nil, text: String = "",
@@ -24,7 +24,7 @@ package struct AddView: View {
   package var body: some View {
     VStack(spacing: 0) {
       TextField("City, country or time zone", text: $text)
-        .textFieldStyle(.roundedBorder).focused($isFocused)
+        .textFieldStyle(.roundedBorder)
         .onSubmit(addSelected)
         .onKeyPress(.downArrow) { select(1) }
         .onKeyPress(.upArrow) { select(-1) }
@@ -38,7 +38,7 @@ package struct AddView: View {
       }
     }
     .frame(width: Theme.Size.adder.width, height: Theme.Size.adder.height)
-    .onAppear { isFocused = true }
+    .background(KeyboardTaker())
     .task {
       if catalog == nil { catalog = await CityCatalog.load(locale: clock.style.locale) }
       search()
@@ -96,5 +96,31 @@ private struct ResultView: View {
           .foregroundStyle(.secondary)
       }
     }
+  }
+}
+
+/// Gives the keyboard to the window it comes into and to the first field there. A state of SwiftUI for the focus does
+/// nothing while the window does not have the keyboard yet.
+private struct KeyboardTaker: NSViewRepresentable {
+  func makeNSView(context: Context) -> Taker { Taker() }
+
+  func updateNSView(_ view: Taker, context: Context) {}
+
+  final class Taker: NSView {
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      Task {
+        guard let host, let field = host.contentView?.firstField else { return }
+        host.makeKey()
+        host.makeFirstResponder(field)
+      }
+    }
+  }
+}
+
+extension NSView {
+  fileprivate var firstField: NSTextField? {
+    if let field = self as? NSTextField, field.isEditable { return field }
+    return subviews.lazy.compactMap(\.firstField).first
   }
 }

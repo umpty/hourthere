@@ -75,10 +75,23 @@ struct ViewTests {
   }
 
   @Test(arguments: [("london", false), ("london", true), ("zzzz", false), ("", false)])
-  func draws_the_search(text: String, dark: Bool) throws {
+  func draws_the_search(text: String, dark: Bool) async throws {
     let view = NSHostingView(
       rootView: AddView(clock: try Desk().clock, catalog: Self.catalog, text: text) { _ in })
-    try Pictures.draw(Pictures.window(view, dark: dark), "add-\(text)-\(dark ? "dark" : "light")")
+    let window = Pictures.window(view, dark: dark)
+    try await Task.sleep(for: .milliseconds(200))
+    try Pictures.draw(window, "add-\(text)-\(dark ? "dark" : "light")")
+  }
+
+  @Test func the_search_has_the_keyboard_at_once() async throws {
+    let view = NSHostingView(
+      rootView: AddView(clock: try Desk().clock, catalog: Self.catalog) { _ in })
+    let window = Pictures.window(view)
+    let end = Date(timeIntervalSinceNow: 60)
+    while !(window.firstResponder is NSTextView), Date.now < end {
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    #expect(window.firstResponder is NSTextView)
   }
 
   @Test func the_slider_keeps_to_the_day() throws {

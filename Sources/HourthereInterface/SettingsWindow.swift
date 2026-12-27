@@ -70,6 +70,8 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
   package func show(_ page: SettingsPage?, addsPlace: Bool = false) {
     login.refresh()
     if let page { self.page = page }
+    // The request to be in front comes back as a request to open. The keyboard stays with the search then.
+    if !addsPlace, window.isVisible, isComing || adding.isOpen { return }
     if !window.isVisible { window.center() }
     presenceChanged(true)
     NSApp.activate()
