@@ -24,6 +24,9 @@ package struct PanelView: View {
       footer
     }
     .frame(width: model.hasLongTimes ? Theme.Size.widePanel : Theme.Size.panel)
+    .onChange(of: model.copied) {
+      if model.copied != nil { AccessibilityNotification.Announcement("Copied").post() }
+    }
     .environment(\.locale, model.style.locale)
     .environment(\.timeZone, model.home)
   }
@@ -137,7 +140,7 @@ private struct RowView: View {
       // The day has a column of its own, so that all times end on one line.
       HStack(alignment: .top, spacing: 2) {
         Text(row.time).font(Theme.Face.time).fixedSize()
-        Text(row.days == 0 ? "" : row.days.formatted(.number.sign(strategy: .always())))
+        Text(Words.dayMark(row.days))
           .font(Theme.Face.detail).foregroundStyle(.secondary)
           .frame(width: Theme.Size.dayColumn, alignment: .leading)
           .accessibilityLabel(Words.spokenDay(row.days) ?? "")

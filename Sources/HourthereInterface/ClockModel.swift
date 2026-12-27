@@ -123,7 +123,9 @@ package final class ClockModel {
     Date(timeIntervalSince1970: 946_684_800)...Date(timeIntervalSince1970: 2_145_916_800)
 
   package func choose(_ date: Date) {
-    chosen = min(max(date, Self.choices.lowerBound), Self.choices.upperBound)
+    // The field for the date keeps the seconds of the present.
+    let minute = Tick.next(after: date, every: .minute).addingTimeInterval(-60)
+    chosen = min(max(minute, Self.choices.lowerBound), Self.choices.upperBound)
   }
 
   package func returnToNow() {

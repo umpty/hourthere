@@ -21,8 +21,12 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
   private let adding = Adding()
   private let places: PlacesModel
   private let login: LoginModel
+  private let presenceChanged: (Bool) -> Void
 
-  package init(clock: ClockModel, login: LoginModel) {
+  package init(
+    clock: ClockModel, login: LoginModel, presenceChanged: @escaping (Bool) -> Void
+  ) {
+    self.presenceChanged = presenceChanged
     places = PlacesModel(clock: clock)
     self.login = login
     tabs.tabStyle = .toolbar
@@ -63,6 +67,7 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
     login.refresh()
     if let page { self.page = page }
     if !window.isVisible { window.center() }
+    presenceChanged(true)
     NSApp.activate()
     window.makeKeyAndOrderFront(nil)
     window.orderFrontRegardless()
@@ -83,6 +88,11 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
   }
 
   package func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { places.undo }
+
+  package func windowWillClose(_ notification: Notification) {
+    adding.isOpen = false
+    presenceChanged(false)
+  }
 
   package func windowDidBecomeKey(_ notification: Notification) { login.refresh() }
 }

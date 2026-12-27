@@ -251,6 +251,29 @@ picture("menu")
 run("/usr/bin/osascript", "-e", "tell application \"System Events\" to key code 53")
 wait(0.5)
 if isDark {
+  run("/usr/bin/open", "/Applications/Hourthere.app")
+  check("opening it again shows the settings", waitFor { !windows().isEmpty } != nil)
+  wait(1)
+  let general = windows().flatMap(all).first { text($0, kAXTitleAttribute) == "General" }
+  if let general { AXUIElementPerformAction(general, kAXPressAction as CFString) }
+  func login() -> AXUIElement? {
+    let switches = windows().flatMap(all).filter {
+      [kAXCheckBoxRole, "AXSwitch"].contains(text($0, kAXRoleAttribute))
+    }
+    return switches.last
+  }
+  check("the general page has its switches", waitFor { login() != nil } != nil)
+  if let login = login() {
+    AXUIElementPerformAction(login, kAXPressAction as CFString)
+    wait(2)
+    let items = run("/usr/bin/sudo", "/usr/bin/sfltool", "dumpbtm")
+    check(
+      "it opens at login", items.contains(identifier),
+      "\(attribute(login, kAXValueAttribute) as Any)")
+    picture("general")
+    AXUIElementPerformAction(login, kAXPressAction as CFString)
+    wait(1)
+  }
   quit()
   print(failures == 0 ? "all right" : "\(failures) wrong")
   exit(failures == 0 ? 0 : 1)
@@ -260,7 +283,7 @@ if isDark {
 let oldZone = TimeZone.current.identifier
 run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-settimezone", "Pacific/Kiritimati")
 let moved = waitFor(15) {
-  title().components(separatedBy: "\u{207B}").count == 4 || title().contains("\u{207B}")
+  title().components(separatedBy: "\u{2212}").count == 4 || title().contains("\u{2212}")
 }
 check(
   "another time zone of the Mac moves the day marks at once", moved != nil,

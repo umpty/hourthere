@@ -21,10 +21,9 @@ package enum Words {
     return "UTC\(seconds < 0 ? "-" : "+")\(minutes / 60)\(end)"
   }
 
-  /// The days that a date is ahead, small and high: `+1` or `-1`, and nothing on the same day.
+  /// The days that a date is ahead: `+1` or `\u{2212}1`, and nothing on the same day.
   package static func dayMark(_ days: Int) -> String {
-    guard days != 0 else { return "" }
-    return "\(days > 0 ? "\u{207A}" : "\u{207B}")\(abs(days) == 1 ? "\u{B9}" : "\u{B2}")"
+    days == 0 ? "" : "\(days > 0 ? "+" : "\u{2212}")\(abs(days))"
   }
 
   package static func spokenDay(_ days: Int) -> String? {

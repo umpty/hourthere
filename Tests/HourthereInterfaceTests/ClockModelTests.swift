@@ -11,7 +11,7 @@ struct ClockModelTests {
     desk.mac.pass(3600)
     #expect(desk.mac.wakes == 60)
     #expect(titles.count == 60)
-    #expect(titles.first == "NYC 10:31\u{2003}Tokyo 00:31\u{207A}\u{B9}")
+    #expect(titles.first == "NYC 10:31\u{2003}Tokyo 00:31+1")
   }
 
   @Test func wakes_every_second_only_while_seconds_are_seen() throws {
@@ -57,7 +57,7 @@ struct ClockModelTests {
     #expect(desk.mac.planned?.date == (try moment("2026-12-27T16:00:00Z")))
     desk.mac.now = try moment("2026-12-28T03:12:40Z")
     desk.mac.planned?.action()
-    #expect(desk.clock.menuBar.title.hasPrefix("NYC 22:12\u{207B}\u{B9}"))
+    #expect(desk.clock.menuBar.title.hasPrefix("NYC 22:12\u{2212}1"))
     #expect(desk.mac.planned?.date == (try moment("2026-12-28T03:13:00Z")))
   }
 
@@ -70,7 +70,7 @@ struct ClockModelTests {
     var titles: [String] = []
     desk.clock.menuBarChanged = { titles.append($0.title) }
     desk.mac.pass(90)
-    #expect(titles == ["Amsterdam 03:00\u{207A}\u{B9}", "Amsterdam 03:01\u{207A}\u{B9}"])
+    #expect(titles == ["Amsterdam 03:00+1", "Amsterdam 03:01+1"])
   }
 
   @Test func follows_a_mac_that_travels() throws {
@@ -81,7 +81,7 @@ struct ClockModelTests {
     desk.clock.refresh()
     #expect(desk.clock.homeRow.time == "00:30")
     #expect(desk.clock.rows[1].detail == "Same time")
-    #expect(desk.clock.menuBar.title == "NYC 10:30\u{207B}\u{B9}\u{2003}Tokyo 00:30")
+    #expect(desk.clock.menuBar.title == "NYC 10:30\u{2212}1\u{2003}Tokyo 00:30")
   }
 
   @Test func looks_at_another_moment_without_touching_the_menu_bar() throws {
@@ -115,6 +115,13 @@ struct ClockModelTests {
     desk.clock.returnToNow()
     desk.clock.move(byQuarters: -1)
     #expect(desk.clock.homeRow.time == "16:30")
+  }
+
+  @Test func a_chosen_moment_is_a_whole_minute() throws {
+    let desk = try Desk()
+    desk.clock.choose(try moment("2026-12-27T14:07:43Z"))
+    #expect(desk.clock.moment == (try moment("2026-12-27T14:07:00Z")))
+    #expect(desk.clock.quarter > 60 && desk.clock.quarter < 61)
   }
 
   @Test func shows_no_seconds_for_a_chosen_moment() throws {

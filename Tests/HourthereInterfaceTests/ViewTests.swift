@@ -131,6 +131,24 @@ struct ViewTests {
     try Pictures.draw(Pictures.window(view), "face")
   }
 
+  @Test func raises_the_day_mark_to_the_height_of_the_time() throws {
+    let text = try Desk(places: [york, tokyo]).clock.menuBar
+    #expect(text.attributed.string == "NYC 10:30\u{2003}Tokyo 00:30+1")
+    let runs = AttributedString(text.attributed).runs
+    #expect(runs.count == 2)
+    #expect(runs.allSatisfy { $0.appKit.foregroundColor == nil })
+    #expect(runs.first?.appKit.baselineOffset == nil)
+    #expect(try #require(runs.map(\.appKit.baselineOffset).last ?? nil) > 2)
+  }
+
+  @Test func closing_the_settings_leaves_the_dock() throws {
+    let application = try Desk().application
+    var presence: [Bool] = []
+    application.presenceChanged = { presence.append($0) }
+    application.settings.windowWillClose(Notification(name: NSWindow.willCloseNotification))
+    #expect(presence == [false])
+  }
+
   @Test func has_the_shortcuts_of_every_program() {
     let target = NSObject()
     let main = Menus.main(settings: target, #selector(NSText.copy(_:)))

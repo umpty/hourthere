@@ -3,7 +3,7 @@ import HourthereCore
 import HourthereInterface
 import HourthereSystem
 
-final class ApplicationDelegate: NSObject, NSApplicationDelegate {
+final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private let application = Application(
     storage: UserDefaults.standard,
     around: Surroundings(
@@ -17,8 +17,6 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
     endOtherCopies()
     NSApp.mainMenu = Menus.main(settings: self, #selector(showSettings))
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    item.button?.font = .monospacedDigitSystemFont(
-      ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
     item.button?.target = self
     item.button?.action = #selector(pressed)
     item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
@@ -29,6 +27,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
       center: .default, workspace: NSWorkspace.shared.notificationCenter,
       changed: { clock.refresh() }, displaySlept: { clock.isDisplayAsleep = $0 })
     show(clock.menuBar)
+    application.presenceChanged = { NSApp.setActivationPolicy($0 ? .regular : .accessory) }
     application.start()
   }
 
@@ -42,7 +41,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
     guard let button = statusItem?.button else { return }
     let isEmpty = text.title.isEmpty
     if isEmpty != (button.image != nil) { button.image = isEmpty ? Face.image : nil }
-    button.title = text.title
+    button.attributedTitle = text.attributed
     button.setAccessibilityLabel(isEmpty ? "Hourthere" : text.spoken)
   }
 
@@ -53,10 +52,13 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
     guard wantsMenu else { return application.panel.toggle(at: button, click: event?.timestamp) }
     if application.panel.isShown { application.panel.close() }
     // With a menu the item opens it on every click, so it only has one while it is open.
-    statusItem?.menu = Menus.symbol(settings: self, #selector(showSettings))
+    let menu = Menus.symbol(settings: self, #selector(showSettings))
+    menu.delegate = self
+    statusItem?.menu = menu
     button.performClick(nil)
-    statusItem?.menu = nil
   }
+
+  func menuDidClose(_ menu: NSMenu) { statusItem?.menu = nil }
 
   @objc private func showSettings() { application.showSettings(nil) }
 

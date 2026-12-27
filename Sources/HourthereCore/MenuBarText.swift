@@ -4,16 +4,27 @@ package import Foundation
 package struct MenuBarText: Equatable, Sendable {
   private static let gap = "\u{2003}"
 
-  package let title: String
+  /// Some words, or the small number of days behind a time.
+  package struct Piece: Equatable, Sendable {
+    package let text: String
+    package let isMark: Bool
+  }
+
+  package let pieces: [Piece]
   package let spoken: String
+
+  package var title: String { pieces.map(\.text).joined() }
 
   package init(
     places: [Place], at date: Date, home: TimeZone, preferences: Preferences, style: ClockStyle
   ) {
     let shown = places.filter(\.isInMenuBar)
-    func text(_ place: Place, withMark: Bool) -> [String] {
-      guard let zone = place.zone else { return [place.title, "--:--"] }
-      let difference = Difference(of: zone, to: home, at: date)
+    struct Reading {
+      let words: [String]
+      let days: Int
+    }
+    func read(_ place: Place) -> Reading {
+      guard let zone = place.zone else { return Reading(words: [place.title, "--:--"], days: 0) }
       let time = style.time(date, in: zone, withSeconds: preferences.showsSeconds)
       let day: String? =
         switch preferences.date {
@@ -21,13 +32,19 @@ package struct MenuBarText: Equatable, Sendable {
         case .weekday: style.weekday(date, in: zone)
         case .full: style.day(date, in: zone)
         }
-      let mark = withMark ? Words.dayMark(difference.days) : ""
-      let parts = [place.title, day, time + mark]
-      return parts.compactMap(\.self)
-        + (withMark ? [] : [Words.spokenDay(difference.days)].compactMap(\.self))
+      return Reading(
+        words: [place.title, day, time].compactMap(\.self),
+        days: Difference(of: zone, to: home, at: date).days)
     }
-    title = shown.map { text($0, withMark: true).joined(separator: " ") }.joined(
-      separator: Self.gap)
-    spoken = shown.map { text($0, withMark: false).joined(separator: ", ") }.joined(separator: "; ")
+    let readings = shown.map(read)
+    pieces = readings.enumerated().flatMap { index, reading in
+      let gap = index == 0 ? "" : Self.gap
+      let words = Piece(text: gap + reading.words.joined(separator: " "), isMark: false)
+      return reading.days == 0
+        ? [words] : [words, Piece(text: Words.dayMark(reading.days), isMark: true)]
+    }
+    spoken = readings.map {
+      ($0.words + [Words.spokenDay($0.days)].compactMap(\.self)).joined(separator: ", ")
+    }.joined(separator: "; ")
   }
 }

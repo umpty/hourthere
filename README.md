@@ -17,10 +17,10 @@ The application is not signed with an Apple certificate. When the disk image was
 The first start asks for a place. Type a city, a country, a time zone or a short name such as `NYC` or `PST`, and press return. After that the menu bar has the times:
 
 ```
-New York 10:30   Tokyo 00:30⁺¹
+New York 10:30   Tokyo 00:30+1
 ```
 
-`⁺¹` is tomorrow and `⁻¹` is yesterday, seen from the Mac.
+The small `+1` is tomorrow and `-1` is yesterday, seen from the Mac.
 
 A click opens all places, with how far they are ahead or behind. When clocks change somewhere within two weeks and the difference with them, the new difference and its first day are there too.
 
@@ -40,6 +40,8 @@ The button behind a time copies only that one: `00:30 Tokyo, Mon 28 Dec (UTC+9)`
 Settings, Places has the list: an own short label, whether it is in the menu bar, and the order, by dragging or with ⌥⌘↑ and ⌥⌘↓. ⌫ removes a place and ⌘Z brings it back.
 
 Settings, General has 12 or 24 hours, seconds, the weekday or date in the menu bar, and opening at login. Without seconds Hourthere wakes up once a minute, and not at all when there is nothing to show.
+
+When the menu bar has no room, macOS hides the times. Open Hourthere again from Applications for its settings, and choose fewer places or shorter labels.
 
 The rules of every time zone are those of macOS. Hourthere opens no network connection and asks for no permission.
 

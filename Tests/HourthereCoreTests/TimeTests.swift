@@ -94,7 +94,7 @@ struct WordsTests {
   @Test func marks_other_days() {
     #expect(
       [-2, -1, 0, 1, 2].map(Words.dayMark) == [
-        "\u{207B}\u{B2}", "\u{207B}\u{B9}", "", "\u{207A}\u{B9}", "\u{207A}\u{B2}",
+        "\u{2212}2", "\u{2212}1", "", "+1", "+2",
       ])
     #expect(
       [-2, -1, 0, 1, 2].map(Words.spokenDay) == [
@@ -166,16 +166,16 @@ struct MenuBarTextTests {
 
   @Test func shows_the_chosen_places_with_the_day_mark() throws {
     let text = try text(places)
-    #expect(text.title == "NYC 10:30\u{2003}Tokyo 00:30\u{207A}\u{B9}")
+    #expect(text.title == "NYC 10:30\u{2003}Tokyo 00:30+1")
     #expect(text.spoken == "NYC, 10:30; Tokyo, 00:30, tomorrow")
   }
 
   @Test func shows_seconds_and_dates_when_asked() throws {
     #expect(
-      try text([places[1]]) { $0.showsSeconds = true }.title == "Tokyo 00:30:05\u{207A}\u{B9}")
-    #expect(try text([places[1]]) { $0.date = .weekday }.title == "Tokyo Mon 00:30\u{207A}\u{B9}")
+      try text([places[1]]) { $0.showsSeconds = true }.title == "Tokyo 00:30:05+1")
+    #expect(try text([places[1]]) { $0.date = .weekday }.title == "Tokyo Mon 00:30+1")
     #expect(
-      try text([places[1]]) { $0.date = .full }.title == "Tokyo Mon 28 Dec 00:30\u{207A}\u{B9}")
+      try text([places[1]]) { $0.date = .full }.title == "Tokyo Mon 28 Dec 00:30+1")
   }
 
   @Test func never_shows_a_time_for_an_unknown_zone() throws {
