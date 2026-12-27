@@ -72,7 +72,7 @@ New rules for time zones come with macOS. A program that runs keeps those it sta
 | Seconds behind the clock of the Mac | under 100 ms for 57 of 60 | `live/main.swift` |
 | Memory | under 60 MB | `live/main.swift` |
 | A search | under 100 ms | A build with optimization, on Apple silicon |
-| Disk image | under 3 MB | `make bundle` |
+| Disk image | under 4 MB | `make bundle` |
 
 ## Design tokens
 
