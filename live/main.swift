@@ -31,8 +31,15 @@ picture("settings")
 quit()
 
 // The usual use.
-let places =
-  "[\(place("America/New_York", "New York", 1)),\(place("Asia/Tokyo", "Tokyo", 2)),\(place("Asia/Kathmandu", "Kathmandu", 3))]"
+// Short, because a small screen has no room for more, and macOS then hides all of it.
+func labelled(_ zone: String, _ city: String, _ label: String, _ number: Int) -> String {
+  place(zone, city, number).replacingOccurrences(of: "}", with: ",\"label\":\"\(label)\"}")
+}
+let threePlaces = [
+  labelled("America/New_York", "New York", "N", 1), labelled("Asia/Tokyo", "Tokyo", "T", 2),
+  labelled("Asia/Kathmandu", "Kathmandu", "K", 3),
+]
+let places = "[\(threePlaces.joined(separator: ","))]"
 set(places, seconds: false)
 // Control, option and T.
 let shortcut = Data(#"{"keyCode":17,"character":"t","modifiers":3}"#.utf8)
@@ -41,14 +48,14 @@ run(
   shortcut.map { String(format: "%02x", $0) }.joined())
 let start = ContinuousClock.now
 open()
-check("the times are in the menu bar", waitFor(20) { title().contains("New York") } != nil, title())
+check("the times are in the menu bar", waitFor(20) { title().hasPrefix("N ") } != nil, title())
 print("     from open to the times: \((ContinuousClock.now - start) / .milliseconds(1)) ms")
 check(
   "the time in New York is right",
-  title().contains("New York \(clock("America/New_York", "HH:mm"))"), title())
+  title().contains("N \(clock("America/New_York", "HH:mm"))"), title())
 check(
   "a quarter of an hour is right",
-  title().contains("Kathmandu \(clock("Asia/Kathmandu", "HH:mm"))"), title())
+  title().contains("K \(clock("Asia/Kathmandu", "HH:mm"))"), title())
 wait(1)
 clickItem()
 if waitFor(3, { !panel().isEmpty }) == nil {
@@ -132,7 +139,7 @@ key(17, [.maskControl, .maskAlternate])
 check("the shortcut closes it again", waitFor(3) { panel().isEmpty } != nil)
 
 // The time zone of the Mac changes.
-let zones = ["New York": "America/New_York", "Tokyo": "Asia/Tokyo", "Kathmandu": "Asia/Kathmandu"]
+let zones = ["N": "America/New_York", "T": "Asia/Tokyo", "K": "Asia/Kathmandu"]
 func expectedTitle(seenFrom home: String) -> String {
   let now = Date()
   func day(_ zone: String) -> Date {
@@ -141,7 +148,7 @@ func expectedTitle(seenFrom home: String) -> String {
     parser.dateFormat = "yyyy-MM-dd"
     return parser.date(from: clock(zone, "yyyy-MM-dd", now)) ?? .distantPast
   }
-  return ["New York", "Tokyo", "Kathmandu"].map { city in
+  return ["N", "T", "K"].map { city in
     let zone = zones[city] ?? ""
     let ahead = Int((day(zone).timeIntervalSince(day(home)) / 86_400).rounded())
     let mark = ahead == 0 ? "" : "\(ahead > 0 ? "+" : "\u{2212}")\(abs(ahead))"
@@ -198,6 +205,22 @@ check("the seconds follow within 100 ms", lags.count == 60 && lags[57] < 100)
 if let process = running()?.processIdentifier, let used = measure(process, for: 30) {
   print("     with seconds, 30 s: \(used.wakes) wakes, \(used.seconds) s of processor time")
 }
+quit()
+
+// More than fits: macOS hides the times, and the shortcut still opens the panel.
+let wide = (1...9).map { labelled("Asia/Tokyo", "Tokyo", "A very wide label \($0)", $0) }
+set("[\(wide.joined(separator: ","))]", seconds: false)
+open()
+wait(5)
+run("/usr/bin/open", "-a", "Finder")
+wait(1)
+picture("no-room")
+key(17, [.maskControl, .maskAlternate])
+check(
+  "without room for the times the shortcut opens the panel", waitFor(5) { !panel().isEmpty } != nil)
+picture("no-room-panel")
+key(53)
+check("and escape closes it", waitFor(3) { panel().isEmpty } != nil)
 quit()
 
 // The clock of the Mac is put just before the change to summer time, and back.

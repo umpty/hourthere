@@ -27,6 +27,7 @@ enum Theme {
     static let shortcut: CGFloat = 128
     static let result: CGFloat = 40
     static let menuBarMark: CGFloat = 9
+    static let stand = CGSize(width: 2, height: 1)
     static let icon = CGSize(width: 18, height: 16)
   }
 

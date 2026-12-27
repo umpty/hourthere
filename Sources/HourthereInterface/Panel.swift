@@ -7,6 +7,8 @@ package final class Panel: NSObject, NSPopoverDelegate {
   private let model: ClockModel
   private let actions: PanelActions
   private weak var button: NSStatusBarButton?
+  /// Where the panel hangs while macOS has no room for the symbol, or no menu bar on the screen.
+  private lazy var stand = PanelStand()
   /// The click that closed the panel. On the symbol the same click asks to open it again.
   private var closingClick: TimeInterval?
 
@@ -31,7 +33,9 @@ package final class Panel: NSObject, NSPopoverDelegate {
     }
     popover.contentViewController = controller
     NSApp.activate()
-    popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    let isSeen = button.host?.occlusionState.contains(.visible) == true
+    let anchor = isSeen ? button : stand.putUp()
+    popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
     controller.takeKeys()
     // The button takes its highlight away when the click ends.
     Task { if popover.isShown { button.highlight(true) } }
@@ -44,10 +48,37 @@ package final class Panel: NSObject, NSPopoverDelegate {
       [.leftMouseDown, .rightMouseDown].contains($0.type) ? $0.timestamp : nil
     }
     button?.highlight(false)
+    stand.takeDown()
     // A panel that nobody sees would be made again at every tick.
     popover.contentViewController = nil
     model.isPanelOpen = false
   }
+}
+
+/// A place without a face at the top of the screen in use, below the menu bar and at its right end.
+private final class PanelStand {
+  private let window = NSPanel(
+    contentRect: NSRect(origin: .zero, size: Theme.Size.stand),
+    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+
+  init() {
+    window.isReleasedWhenClosed = false
+    window.isOpaque = false
+    window.backgroundColor = .clear
+    window.ignoresMouseEvents = true
+    window.level = .statusBar
+    window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+  }
+
+  func putUp() -> NSView {
+    let area = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? .zero
+    window.setFrameOrigin(
+      NSPoint(x: area.maxX - Theme.Size.widePanel / 2 - Theme.Space.large, y: area.maxY))
+    window.orderFrontRegardless()
+    return window.contentView ?? NSView()
+  }
+
+  func takeDown() { window.orderOut(nil) }
 }
 
 /// Takes the keys that no control in the panel wanted.

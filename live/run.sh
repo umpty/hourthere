@@ -25,6 +25,12 @@ if [ -n "${3:-}" ]; then
   exec "$RUNNER_TEMP/driver" "$out" "$3"
 fi
 
+# The first picture can make macOS ask for something, which would take the keyboard from the first test.
+screencapture -x "$out/first.png" || true
+sleep 3
+pkill -x UserNotificationCenter || true
+sleep 1
+
 status=0
 for look in light dark; do
   if [ "$look" = dark ]; then
