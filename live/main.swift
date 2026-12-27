@@ -218,6 +218,8 @@ picture("no-room")
 key(17, [.maskControl, .maskAlternate])
 check(
   "without room for the times the shortcut opens the panel", waitFor(5) { !panel().isEmpty } != nil)
+let top = panel().first { text($0, kAXValueAttribute) == "Here" }.flatMap(frame)
+check("it is at the top of the screen", (top?.minY ?? .infinity) < 80, "\(top ?? .null)")
 picture("no-room-panel")
 key(53)
 check("and escape closes it", waitFor(3) { panel().isEmpty } != nil)

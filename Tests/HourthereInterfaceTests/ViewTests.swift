@@ -254,6 +254,18 @@ struct ViewTests {
     #expect(desk.clock.menuBar.spoken == "Tokyo, 00:30, tomorrow")
   }
 
+  @Test func knows_whether_the_symbol_is_in_a_menu_bar() {
+    let screens = [
+      NSRect(x: 0, y: 0, width: 1440, height: 900),
+      NSRect(x: 1440, y: -200, width: 1920, height: 1080),
+    ]
+    func isIn(_ x: CGFloat, _ y: CGFloat) -> Bool {
+      Panel.isInMenuBar(NSRect(x: x, y: y, width: 120, height: 24), of: screens)
+    }
+    #expect(isIn(900, 876) && isIn(2000, 856) && isIn(900, 870))
+    #expect(!isIn(900, -24) && !isIn(900, 0) && !isIn(-120, 876) && !isIn(1400, 876))
+  }
+
   @Test func closing_the_settings_leaves_the_dock() throws {
     let application = try Desk().application
     var presence: [Bool] = []

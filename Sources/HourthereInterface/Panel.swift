@@ -33,12 +33,24 @@ package final class Panel: NSObject, NSPopoverDelegate {
     }
     popover.contentViewController = controller
     NSApp.activate()
-    let isSeen = button.host?.occlusionState.contains(.visible) == true
+    let isSeen =
+      button.host.map {
+        $0.occlusionState.contains(.visible)
+          && Self.isInMenuBar($0.frame, of: NSScreen.screens.map(\.frame))
+      } ?? false
     let anchor = isSeen ? button : stand.putUp()
     popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
     controller.takeKeys()
     // The button takes its highlight away when the click ends.
     Task { if popover.isShown { button.highlight(true) } }
+  }
+
+  /// macOS 27 puts a symbol without room below the screen and calls it visible.
+  package static func isInMenuBar(_ symbol: NSRect, of screens: [NSRect]) -> Bool {
+    screens.contains {
+      $0.minX <= symbol.minX && symbol.maxX <= $0.maxX
+        && abs($0.maxY - symbol.maxY) <= Theme.Space.small
+    }
   }
 
   package func close() { popover.performClose(nil) }
