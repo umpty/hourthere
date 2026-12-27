@@ -3,7 +3,7 @@ import HourthereCore
 import HourthereInterface
 import HourthereSystem
 
-final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class ApplicationDelegate: NSObject, NSApplicationDelegate {
   private let application = Application(
     storage: UserDefaults.standard,
     around: Surroundings(
@@ -42,23 +42,12 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
     let isEmpty = text.title.isEmpty
     if isEmpty != (button.image != nil) { button.image = isEmpty ? Face.image : nil }
     button.attributedTitle = text.attributed
-    button.setAccessibilityLabel(isEmpty ? "Hourthere" : text.spoken)
+    button.setAccessibilityLabel(isEmpty ? "hourthere" : text.spoken)
   }
 
   @objc private func pressed(_ button: NSStatusBarButton) {
-    let event = NSApp.currentEvent
-    let wantsMenu =
-      event?.type == .rightMouseDown || event?.modifierFlags.contains(.control) == true
-    guard wantsMenu else { return application.panel.toggle(at: button, click: event?.timestamp) }
-    if application.panel.isShown { application.panel.close() }
-    // With a menu the item opens it on every click, so it only has one while it is open.
-    let menu = Menus.symbol(settings: self, #selector(showSettings))
-    menu.delegate = self
-    statusItem?.menu = menu
-    button.performClick(nil)
+    application.panel.toggle(at: button, click: NSApp.currentEvent?.timestamp)
   }
-
-  func menuDidClose(_ menu: NSMenu) { statusItem?.menu = nil }
 
   @objc private func showSettings() { application.showSettings(nil) }
 

@@ -23,7 +23,7 @@ package enum Face {
       return true
     }
     image.isTemplate = true
-    image.accessibilityDescription = "Hourthere"
+    image.accessibilityDescription = "hourthere"
     return image
   }
 }

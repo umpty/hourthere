@@ -141,6 +141,48 @@ struct ViewTests {
     #expect(try #require(runs.map(\.appKit.baselineOffset).last ?? nil) > 2)
   }
 
+  /// `HOURTHERE_SOAK` is the number of minutes. The panel and the settings are drawn all the time and never shown.
+  @Test(.enabled(if: ProcessInfo.processInfo.environment["HOURTHERE_SOAK"] != nil))
+  func memory_stays_flat_with_everything_going_on() throws {
+    let text = ProcessInfo.processInfo.environment["HOURTHERE_SOAK"] ?? ""
+    let minutes = try #require(Double(text))
+    let names = TimeZone.knownTimeZoneIdentifiers.prefix(10)
+    let desk = try Desk(places: names.map { Place(zoneName: $0, city: Words.city(ofZone: $0)) }) {
+      $0.showsSeconds = true
+    }
+    desk.clock.isPanelOpen = true
+    let window = Pictures.window(panel(desk).view)
+    let settings = desk.application.settings.window
+    let bar = NSButton(title: "", target: nil, action: nil)
+    let start = Date.now
+    var nextReport = start
+    var step = 0
+    var early: UInt64 = 0
+    var last: UInt64 = 0
+    while Date.now < start.addingTimeInterval(minutes * 60) {
+      autoreleasepool {
+        desk.mac.pass(1)
+        step += 1
+        if step % 20 < 10 { desk.clock.move(byQuarters: 1) } else { desk.clock.returnToNow() }
+        bar.attributedTitle = desk.clock.menuBar.attributed
+        for each in [window, settings] {
+          each.contentView?.layoutSubtreeIfNeeded()
+          each.contentView?.displayIfNeeded()
+        }
+        for _ in 0..<4 { RunLoop.main.run(mode: .default, before: .distantPast) }
+      }
+      guard Date.now >= nextReport else { continue }
+      last = Usage.bytes
+      if Date.now > start.addingTimeInterval(minutes * 12) { if early == 0 { early = last } }
+      let passed = Int(Date.now.timeIntervalSince(start))
+      print(
+        "soak \(passed) s, \(step) seconds shown, \(last / 1_000_000) MB, \(Usage.seconds) s of processor time"
+      )
+      nextReport = nextReport.addingTimeInterval(minutes * 6)
+    }
+    #expect(last < early + early / 5)
+  }
+
   @Test func closing_the_settings_leaves_the_dock() throws {
     let application = try Desk().application
     var presence: [Bool] = []
@@ -154,7 +196,5 @@ struct ViewTests {
     let main = Menus.main(settings: target, #selector(NSText.copy(_:)))
     let keys = main.items.flatMap { $0.submenu?.items ?? [] }.map(\.keyEquivalent)
     #expect(Set([",", "q", "z", "Z", "x", "c", "v", "a", "w"]).isSubset(of: keys))
-    let symbol = Menus.symbol(settings: target, #selector(NSText.copy(_:)))
-    #expect(symbol.items.map(\.title) == ["Settings…", "", "Quit Hourthere"])
   }
 }

@@ -40,7 +40,9 @@ package final class Panel: NSObject, NSPopoverDelegate {
   package func close() { popover.performClose(nil) }
 
   package func popoverDidClose(_ notification: Notification) {
-    closingClick = NSApp.currentEvent.flatMap { $0.type == .leftMouseDown ? $0.timestamp : nil }
+    closingClick = NSApp.currentEvent.flatMap {
+      [.leftMouseDown, .rightMouseDown].contains($0.type) ? $0.timestamp : nil
+    }
     button?.highlight(false)
     // A panel that nobody sees would be made again at every tick.
     popover.contentViewController = nil

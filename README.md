@@ -8,7 +8,7 @@ Not released yet.
 
 ## Install and update
 
-Needs macOS 15 or newer. Open the disk image and drag Hourthere to Applications. To update, quit Hourthere first and do the same.
+Needs macOS 15 or newer. Open the disk image and drag hourthere to Applications. To update, quit hourthere first and do the same.
 
 The application is not signed with an Apple certificate. When the disk image was downloaded with a browser, macOS refuses the first start: open System Settings, Privacy & Security, and click Open Anyway.
 
@@ -39,11 +39,11 @@ The button behind a time copies only that one: `00:30 Tokyo, Mon 28 Dec (UTC+9)`
 
 Settings, Places has the list: an own short label, whether it is in the menu bar, and the order, by dragging or with ⌥⌘↑ and ⌥⌘↓. ⌫ removes a place and ⌘Z brings it back.
 
-Settings, General has 12 or 24 hours, seconds, the weekday or date in the menu bar, and opening at login. Without seconds Hourthere wakes up once a minute, and not at all when there is nothing to show.
+Settings, General has 12 or 24 hours, seconds, the weekday or date in the menu bar, and opening at login. Without seconds hourthere wakes up once a minute, and not at all when there is nothing to show.
 
-When the menu bar has no room, macOS hides the times. Open Hourthere again from Applications for its settings, and choose fewer places or shorter labels.
+When the menu bar has no room, macOS hides the times. Open hourthere again from Applications for its settings, and choose fewer places or shorter labels.
 
-The rules of every time zone are those of macOS. Hourthere opens no network connection and asks for no permission.
+The rules of every time zone are those of macOS. hourthere opens no network connection and asks for no permission.
 
 ## Development
 

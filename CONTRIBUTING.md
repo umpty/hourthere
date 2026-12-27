@@ -36,6 +36,12 @@ swift tools/cities.swift cities15000.txt admin1CodesASCII.txt > Sources/Hourther
 
 `live/run.sh` installs the disk image and uses it with real keys and a real mouse. It sets the clock and the time zone of the machine, so it only runs on a worker of GitHub, in `live.yml`. Its pictures are an artifact of the run.
 
+Before a release, `soak.yml` uses the panel and the settings for 30 minutes with ten places and seconds, and fails when memory grows. The same without a screen, about 500 seconds shown per minute:
+
+```sh
+HOURTHERE_SOAK=30 swift test --filter memory_stays_flat
+```
+
 ## Deviations
 
 - Coverage is 80 percent. The symbol in the menu bar, the panel on the screen and opening at login are a thin shell that `make check` cannot run. The live tests cover the first two.

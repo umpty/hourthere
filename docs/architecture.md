@@ -2,7 +2,7 @@
 
 ## Context
 
-Hourthere is a menu bar application. It reads the clock, the time zone and the language of the Mac, and the rules of all time zones from Foundation. It opens no network connection. The live tests look for one.
+hourthere is a menu bar application. It reads the clock, the time zone and the language of the Mac, and the rules of all time zones from Foundation. It opens no network connection. The live tests look for one.
 
 ## Components
 
@@ -57,7 +57,7 @@ Out of scope: a program that already runs as the same user, and a Mac whose own 
 
 macOS 15, 26 and 27, on Apple silicon and Intel. The live tests run on Apple silicon.
 
-New rules for time zones come with macOS. A program that runs keeps those it started with, so after such an update Hourthere has to start again. An update of macOS itself does that.
+New rules for time zones come with macOS. A program that runs keeps those it started with, so after such an update hourthere has to start again. An update of macOS itself does that.
 
 | Budget | Target | Measured by |
 |---|---|---|

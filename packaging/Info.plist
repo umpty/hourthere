@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key>
-  <string>Hourthere</string>
+  <string>hourthere</string>
   <key>CFBundleIdentifier</key>
   <string>io.github.umpty.hourthere</string>
   <key>CFBundleExecutable</key>

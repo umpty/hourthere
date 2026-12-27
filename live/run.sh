@@ -6,6 +6,7 @@ if [ "${GITHUB_ACTIONS:-}" != true ]; then
   exit 2
 fi
 
+# usage: live/run.sh <image> <directory for the pictures> [minutes of a long test]
 image=$1
 out=$2
 mkdir -p "$out"
@@ -13,12 +14,16 @@ sw_vers
 
 mount=$(mktemp -d)
 hdiutil attach -quiet -nobrowse -mountpoint "$mount" "$image"
-cp -R "$mount/Hourthere.app" /Applications/
+cp -R "$mount/hourthere.app" /Applications/
 hdiutil detach -quiet "$mount"
-codesign --verify --strict /Applications/Hourthere.app
-lipo -archs /Applications/Hourthere.app/Contents/MacOS/hourthere
-du -sh /Applications/Hourthere.app "$image"
-swiftc -swift-version 5 -suppress-warnings live/main.swift live/measure.swift -o "$RUNNER_TEMP/driver"
+codesign --verify --strict /Applications/hourthere.app
+lipo -archs /Applications/hourthere.app/Contents/MacOS/hourthere
+du -sh /Applications/hourthere.app "$image"
+swiftc -swift-version 5 -suppress-warnings live/*.swift -o "$RUNNER_TEMP/driver"
+
+if [ -n "${3:-}" ]; then
+  exec "$RUNNER_TEMP/driver" "$out" "$3"
+fi
 
 status=0
 for look in light dark; do
@@ -30,7 +35,7 @@ for look in light dark; do
   "$RUNNER_TEMP/driver" "$out/$look" | tee "$out/$look/result.txt" || status=1
 done
 
-open /Applications/Hourthere.app
+open /Applications/hourthere.app
 sleep 5
 if lsof -nP -a -i -p "$(pgrep -x hourthere)"; then
   echo "it opened a network connection" >&2

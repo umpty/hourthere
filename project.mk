@@ -1,4 +1,4 @@
-app := Hourthere
+app := hourthere
 binary := hourthere
 COVERAGE := 80
 VERSION ?= $(shell dist/bin/$(binary) --version)
