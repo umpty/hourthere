@@ -27,57 +27,6 @@ struct PlaceTests {
   }
 }
 
-struct CityCatalogTests {
-  private let catalog = CityCatalog(locale: Locale(identifier: "en_GB"))
-
-  @Test(arguments: [
-    ("mumb", "Mumbai", "Asia/Kolkata"), ("Bombay", "Mumbai", "Asia/Kolkata"),
-    ("são paulo", "São Paulo", "America/Sao_Paulo"),
-    ("SAO PAULO", "São Paulo", "America/Sao_Paulo"),
-    ("new york", "New York", "America/New_York"), ("NYC", "New York", "America/New_York"),
-    ("san francisco", "San Francisco", "America/Los_Angeles"),
-    ("portland, or", "Portland", "America/Los_Angeles"),
-    ("kathmandu", "Kathmandu", "Asia/Kathmandu"), ("kolkata", "Kolkata", "Asia/Kolkata"),
-    ("japan", "Tokyo", "Asia/Tokyo"), ("utc", "UTC", "UTC"), ("GMT", "UTC", "UTC"),
-    ("Europe/Amsterdam", "Amsterdam", "Europe/Amsterdam"),
-    ("chatham", "Chatham", "Pacific/Chatham"),
-    ("lord howe", "Lord Howe", "Australia/Lord_Howe"), ("kiev", "Kyiv", "Europe/Kyiv"),
-    ("London", "London", "Europe/London"), ("Beijing", "Beijing", "Asia/Shanghai"),
-    ("Hyderabad, India", "Hyderabad", "Asia/Kolkata"),
-  ])
-  func finds(text: String, city: String, zone: String) {
-    let first = catalog.search(text).first
-    #expect(first?.city == city)
-    #expect(first?.zoneName == zone)
-  }
-
-  @Test func tells_cities_with_one_name_apart() {
-    let londons = catalog.search("london").filter { $0.city == "London" }
-    #expect(londons.map(\.area) == ["United Kingdom", "Ontario, Canada"])
-  }
-
-  @Test func finds_every_zone_of_macos() {
-    let missing = TimeZone.knownTimeZoneIdentifiers.filter { name in
-      name.contains("/") && catalog.search(name).first?.zoneName != name
-    }
-    #expect(missing.isEmpty)
-  }
-
-  @Test func survives_odd_text() {
-    #expect(catalog.search("").isEmpty)
-    #expect(catalog.search("  \n").isEmpty)
-    #expect(catalog.search("zzzzqq").isEmpty)
-    #expect(catalog.search(", ,").isEmpty)
-    #expect(catalog.search(String(repeating: "a ", count: 100_000)).count <= 50)
-    #expect(catalog.search("a").count == 50)
-  }
-
-  @Test func gives_results_different_names() {
-    let results = catalog.search("s")
-    #expect(Set(results.map(\.id)).count == results.count)
-  }
-}
-
 final class MemoryStorage: PreferencesStorage {
   var values: [String: Any] = [:]
   func object(forKey key: String) -> Any? { values[key] }
@@ -100,6 +49,7 @@ struct PreferencesTests {
       $0.hours = .twelve
       $0.showsSeconds = true
       $0.date = .full
+      $0.shortcut = Shortcut(keyCode: 17, character: "t", modifiers: [.control, .option])
     }
     store.update { $0.showsSeconds = true }
     #expect(changes == 1)
@@ -132,6 +82,12 @@ struct PreferencesTests {
     expected.date = .weekday
     #expect(store.current == expected)
     #expect(storage.values["unreadablePlaces"] as? String == "text")
+  }
+
+  @Test func a_key_that_people_type_with_is_no_shortcut() throws {
+    let letter = Shortcut(keyCode: 17, character: "t", modifiers: .shift)
+    storage.values["shortcut"] = try JSONEncoder().encode(letter)
+    #expect(PreferencesStore(storage: storage).current.shortcut == nil)
   }
 
   @Test func reads_what_the_first_version_wrote() {

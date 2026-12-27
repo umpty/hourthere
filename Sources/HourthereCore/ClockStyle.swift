@@ -41,6 +41,18 @@ package struct ClockStyle: Sendable {
         .month(.abbreviated))
   }
 
+  /// The day with its year, when that is not the year of `now`.
+  package func day(_ date: Date, in zone: TimeZone, seenFrom now: Date) -> String {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    guard calendar.component(.year, from: date) != calendar.component(.year, from: now) else {
+      return day(date, in: zone)
+    }
+    return date.formatted(
+      Date.FormatStyle(locale: locale, timeZone: zone).weekday(.abbreviated).day()
+        .month(.abbreviated).year())
+  }
+
   package func dayWithoutWeekday(_ date: Date, in zone: TimeZone) -> String {
     date.formatted(
       Date.FormatStyle(locale: locale, timeZone: zone).day().month(.abbreviated))

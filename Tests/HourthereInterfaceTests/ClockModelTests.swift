@@ -149,6 +149,11 @@ struct ClockModelTests {
     #expect(desk.clock.moment == ClockModel.choices.lowerBound)
   }
 
+  @Test func a_place_in_the_search_shows_its_own_time() throws {
+    let entry = CityCatalog.Entry(city: "Tokyo", area: "Japan", zoneName: "Asia/Tokyo")
+    #expect(try Desk().clock.time(of: entry) == "00:30")
+  }
+
   @Test func copies_one_place_and_all_of_them() throws {
     let desk = try Desk(places: [tokyo, Place(zoneName: "Mars/Olympus", city: "Olympus")])
     desk.clock.copy(desk.clock.rows[0])

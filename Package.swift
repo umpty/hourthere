@@ -35,7 +35,7 @@ let package = Package(
     ),
     .target(
       name: "HourthereSystem",
-      dependencies: ["HourthereInterface"],
+      dependencies: ["HourthereCore", "HourthereInterface"],
       swiftSettings: interfaceSettings
     ),
     .executableTarget(
@@ -55,7 +55,7 @@ let package = Package(
     ),
     .testTarget(
       name: "HourthereSystemTests",
-      dependencies: ["HourthereSystem", "HourthereApp"],
+      dependencies: ["HourthereCore", "HourthereSystem", "HourthereApp"],
       swiftSettings: interfaceSettings
     ),
   ],

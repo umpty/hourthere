@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import HourthereCore
 import HourthereInterface
 import Testing
 
@@ -43,6 +44,48 @@ struct SystemTests {
     alarm.set(for: Date(timeIntervalSinceNow: -3600)) { hasFired = true }
     try await wait { hasFired }
     #expect(hasFired)
+  }
+
+  /// A clock that only counts would be wrong after sleep, which no test can bring about.
+  @Test func the_alarm_follows_the_clock_of_the_wall() throws {
+    let alarm = WallAlarm()
+    let date = Date(timeIntervalSinceNow: 3600)
+    alarm.set(for: date) {}
+    // Dispatch says its target in nanoseconds of the clock it uses, and only that of the wall starts in 1970.
+    let target = try #require(
+      alarm.timer.debugDescription.firstMatch(of: /target = 0x([0-9a-f]+), deadline/))
+    let nanoseconds = try #require(UInt64(target.1, radix: 16))
+    #expect(abs(Double(nanoseconds) / 1e9 - date.timeIntervalSince1970) < 1)
+    alarm.cancel()
+  }
+
+  @Test func knows_where_the_keys_are() throws {
+    let french = try #require(KeyboardMap.named("com.apple.keylayout.French"))
+    #expect(french.character(for: 0) == "q")
+    let shortcut = Shortcut(keyCode: 0, character: "a", modifiers: [.command])
+    #expect(shortcut.keyCode(in: french) == 12)
+    #expect(shortcut.label == "⌘A")
+  }
+
+  @Test func knows_the_keys_of_the_system() {
+    let on: [String: Any] = [
+      "kHISymbolicHotKeyCode": 49, "kHISymbolicHotKeyModifiers": 256,
+      "kHISymbolicHotKeyEnabled": true,
+    ]
+    let off = on.merging(["kHISymbolicHotKeyEnabled": false]) { $1 }
+    #expect(Keys.enabled(in: [on, off, [:]]) == [Keys(code: 49, modifiers: 256)])
+    #expect(CarbonHotKeys.carbon([.command, .control, .option, .shift]) == 256 | 4096 | 2048 | 512)
+  }
+
+  /// With keys that no keyboard of a Mac has together, so that nobody misses them for that moment.
+  @Test func a_shortcut_that_is_taken_is_refused() throws {
+    let keys = CarbonHotKeys()
+    let shortcut = Shortcut(
+      keyCode: 80, character: nil, modifiers: [.command, .control, .option, .shift])
+    let first = try keys.register(shortcut) {}.get()
+    #expect(throws: ShortcutProblem.usedByApplication) { try keys.register(shortcut) {}.get() }
+    first.release()
+    try keys.register(shortcut) {}.get().release()
   }
 
   @Test func the_clipboard_has_what_it_says() {

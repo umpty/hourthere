@@ -8,7 +8,7 @@ package final class WallAlarm: Alarm {
   /// Without this room macOS cannot join the wake with others. More would be seen next to the clock of the system.
   private static let leeway = DispatchTimeInterval.milliseconds(2)
 
-  private var timer: (any DispatchSourceTimer)?
+  private(set) var timer: (any DispatchSourceTimer)?
 
   package init() {}
 

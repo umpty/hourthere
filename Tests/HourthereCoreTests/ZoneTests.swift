@@ -68,8 +68,8 @@ struct ZoneTests {
       })
     #expect(entries.count > 6000)
     for entry in entries {
-      #expect(entry.count == 5)
-      #expect(TimeZone(identifier: String(entry[3])) != nil, "\(entry[0])")
+      #expect(entry.count == 6)
+      #expect(TimeZone(identifier: String(entry[4])) != nil, "\(entry[0])")
     }
   }
 }
@@ -130,6 +130,25 @@ struct DifferenceTests {
       #expect(shift?.date == change, "\(before)")
     }
     #expect(Shift.next(of: york, to: amsterdam, after: change) == nil)
+  }
+
+  @Test func looks_exactly_two_weeks_ahead() throws {
+    let (york, amsterdam) = (try zone("America/New_York"), try zone("Europe/Amsterdam"))
+    let change = try moment("2027-03-14T07:00:00Z")
+    let edge = change.addingTimeInterval(-14 * 86_400)
+    #expect(Shift.next(of: york, to: amsterdam, after: edge) == nil)
+    #expect(Shift.next(of: york, to: amsterdam, after: edge.addingTimeInterval(1))?.date == change)
+  }
+
+  /// Beirut changes 46 hours after Jerusalem. The hour of looking must not matter.
+  @Test func announces_a_short_change_at_every_hour() throws {
+    let (jerusalem, beirut) = (try zone("Asia/Jerusalem"), try zone("Asia/Beirut"))
+    let change = try moment("2027-03-26T00:00:00Z")
+    for hours in 1...200 {
+      let date = change.addingTimeInterval(Double(-hours) * 3600 - 17)
+      let shift = Shift.next(of: jerusalem, to: beirut, after: date)
+      #expect(shift == Shift(date: change, seconds: 3600), "\(hours) hours before")
+    }
   }
 
   @Test func is_silent_about_zones_that_change_in_the_same_night() throws {

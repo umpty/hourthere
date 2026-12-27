@@ -14,7 +14,7 @@ The application is not signed with an Apple certificate. When the disk image was
 
 ## Usage
 
-The first start asks for a place. Type a city, a country, a time zone or a short name such as `NYC` or `PST`, and press return. After that the menu bar has the times:
+The first start asks for a place. Type a city, a country or a time zone, and press return. `portland, me`, `Den Haag`, `東京`, `NYC`, `PST` and `UTC+5:30` work too. When a name means several places, all of them are at the top with their country and time. After that the menu bar has the times:
 
 ```
 New York 10:30   Tokyo 00:30+1
@@ -22,7 +22,7 @@ New York 10:30   Tokyo 00:30+1
 
 The small `+1` is tomorrow and `-1` is yesterday, seen from the Mac.
 
-A click opens all places, with how far they are ahead or behind. When clocks change somewhere within two weeks and the difference with them, the new difference and its first day are there too.
+A click with either button opens all places, with how far they are ahead or behind. When clocks change somewhere within two weeks and the difference with them, the new difference and its first day are there too.
 
 To see what time it is there when it is 15:00 here, drag the slider, type a time and a date, or use the keys:
 
@@ -33,13 +33,13 @@ To see what time it is there when it is 15:00 here, drag the slider, type a time
 | ⌘, | Settings |
 | Escape | Close, and back to the present |
 
-The button behind a time copies only that one: `00:30 Tokyo, Mon 28 Dec (UTC+9)`. The offset is there because in autumn one hour comes twice.
+The button behind a time copies only that one: `00:30 Tokyo, Mon 28 Dec (UTC+9)`. The offset is there because in autumn one hour comes twice. A date in another year has its year.
 
 ## Configuration
 
 Settings, Places has the list: an own short label, whether it is in the menu bar, and the order, by dragging or with ⌥⌘↑ and ⌥⌘↓. ⌫ removes a place and ⌘Z brings it back.
 
-Settings, General has 12 or 24 hours, seconds, the weekday or date in the menu bar, and opening at login. Without seconds hourthere wakes up once a minute, and not at all when there is nothing to show.
+Settings, General has 12 or 24 hours, seconds, the weekday or date in the menu bar, opening at login, and a shortcut that opens the panel from every program. There is none until you choose one. Without seconds hourthere wakes up once a minute, and not at all when there is nothing to show.
 
 When the menu bar has no room, macOS hides the times. Open hourthere again from Applications for its settings, and choose fewer places or shorter labels.
 
@@ -56,4 +56,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). The list of cities is made from [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut down to capitals and cities with at least 100,000 people.
+[MIT](LICENSE). The list of cities is made from [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut down as [packaging/GEONAMES.txt](packaging/GEONAMES.txt) says.

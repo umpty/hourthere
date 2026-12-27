@@ -26,7 +26,8 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
   private var isComing = false
 
   package init(
-    clock: ClockModel, login: LoginModel, presenceChanged: @escaping (Bool) -> Void,
+    clock: ClockModel, login: LoginModel, shortcut: ShortcutModel,
+    presenceChanged: @escaping (Bool) -> Void,
     askForFront: @escaping () -> Void
   ) {
     self.askForFront = askForFront
@@ -40,7 +41,8 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
         case .places:
           NSHostingController(rootView: AnyView(PlacesView(model: places, adding: adding)))
         case .general:
-          NSHostingController(rootView: AnyView(GeneralView(clock: clock, login: login)))
+          NSHostingController(
+            rootView: AnyView(GeneralView(clock: clock, login: login, shortcut: shortcut)))
         }
       content.sizingOptions = .preferredContentSize
       content.title = page.rawValue

@@ -30,9 +30,11 @@ package final class LoginModel {
 package struct GeneralView: View {
   private let clock: ClockModel
   private let login: LoginModel
+  private let shortcut: ShortcutModel
 
-  package init(clock: ClockModel, login: LoginModel) {
+  package init(clock: ClockModel, login: LoginModel, shortcut: ShortcutModel) {
     self.clock = clock
+    self.shortcut = shortcut
     self.login = login
   }
 
@@ -52,6 +54,10 @@ package struct GeneralView: View {
         }
       }
       Section {
+        LabeledContent("Open the panel") {
+          ShortcutField(model: shortcut).frame(width: Theme.Size.shortcut)
+        }
+        if let problem = shortcut.problem { Text(problem).foregroundStyle(.red) }
         Toggle(
           "Open at login", isOn: Binding(get: { login.state == .on }, set: { login.set($0) }))
         if login.state == .refused {

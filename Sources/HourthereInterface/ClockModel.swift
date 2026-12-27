@@ -86,7 +86,7 @@ package final class ClockModel {
     return Row(
       id: "home", place: place, isHome: true, time: time(in: home),
       detail: style.day(moment, in: home), shift: nil, days: 0,
-      message: Words.message(city, home, at: moment, style: style))
+      message: Words.message(city, home, at: moment, seenFrom: now, style: style))
   }
 
   package var hasLongTimes: Bool {
@@ -114,7 +114,12 @@ package final class ClockModel {
       id: place.id.uuidString, place: place, isHome: false, time: time(in: zone),
       detail: difference.days == 0 ? words : "\(style.day(moment, in: zone)), \(words)",
       shift: shift, days: difference.days,
-      message: Words.message(place.city, zone, at: moment, style: style))
+      message: Words.message(place.city, zone, at: moment, seenFrom: now, style: style))
+  }
+
+  /// The time in a place that is not in the list yet.
+  package func time(of entry: CityCatalog.Entry) -> String? {
+    entry.place.zone.map { style.time(now, in: $0) }
   }
 
   // MARK: Another moment

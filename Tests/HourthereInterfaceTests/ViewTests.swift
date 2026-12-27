@@ -94,6 +94,38 @@ struct ViewTests {
     #expect(window.firstResponder is NSTextView)
   }
 
+  @Test func return_adds_the_place_that_stands_first() async throws {
+    var added: [String] = []
+    let view = NSHostingView(
+      rootView: AddView(clock: try Desk().clock, catalog: Self.catalog) { added.append($0.city) })
+    let window = Pictures.window(view)
+    try await wait { window.firstResponder is NSTextView }
+    let editor = try #require(window.firstResponder as? NSTextView)
+    editor.insertText("Islamabad", replacementRange: NSRange(location: 0, length: 0))
+    try await Task.sleep(for: .milliseconds(200))
+    editor.doCommand(by: #selector(NSResponder.insertNewline))
+    try await wait { !added.isEmpty }
+    #expect(added == ["Islamabad"])
+  }
+
+  private func wait(for isDone: () -> Bool) async throws {
+    let end = Date(timeIntervalSinceNow: 60)
+    while !isDone(), Date.now < end { try await Task.sleep(for: .milliseconds(20)) }
+  }
+
+  @Test func the_field_for_the_date_chooses_the_moment_at_home() async throws {
+    let desk = try Desk(home: "Asia/Kathmandu")
+    let window = Pictures.window(panel(desk).view)
+    let field = try #require(window.contentView?.all(NSDatePicker.self).first)
+    #expect(field.timeZone == desk.mac.zone)
+    #expect(field.dateValue == desk.clock.now)
+    field.dateValue = try moment("2027-01-05T09:15:00Z")
+    field.sendAction(field.action, to: field.target)
+    try await wait { desk.clock.chosen != nil }
+    #expect(desk.clock.homeRow.time == "15:00")
+    #expect(desk.clock.homeRow.detail == "Tue 5 Jan")
+  }
+
   @Test func the_slider_keeps_to_the_day() throws {
     let desk = try Desk("2027-03-28T12:00:00Z")
     let window = Pictures.window(panel(desk).view)

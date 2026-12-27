@@ -91,8 +91,8 @@ private struct ResultView: View {
       }
       .lineLimit(1)
       Spacer(minLength: 0)
-      if let zone = entry.place.zone {
-        Text(clock.style.time(clock.now, in: zone)).font(Theme.Face.small)
+      if let time = clock.time(of: entry) {
+        Text(time).font(Theme.Face.small)
           .foregroundStyle(.secondary)
       }
     }

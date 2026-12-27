@@ -29,7 +29,8 @@ mkdir -p /tmp/views && HOURTHERE_PICTURES=/tmp/views swift test
 `Sources/HourthereCore/CityList.swift` is made from the files `cities15000.txt` and `admin1CodesASCII.txt` of [GeoNames](https://download.geonames.org/export/dump/):
 
 ```sh
-swift tools/cities.swift cities15000.txt admin1CodesASCII.txt > Sources/HourthereCore/CityList.swift
+swiftc -package-name hourthere -o .build/cities tools/cities/main.swift Sources/HourthereCore/SearchText.swift
+.build/cities cities15000.txt admin1CodesASCII.txt > Sources/HourthereCore/CityList.swift
 ```
 
 ## Live tests

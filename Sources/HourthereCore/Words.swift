@@ -37,10 +37,10 @@ package enum Words {
 
   /// A line for a message that can only be read in one way: `23:00 Tokyo, Mon 28 Dec (UTC+9)`.
   package static func message(
-    _ name: String, _ zone: TimeZone, at date: Date, style: ClockStyle
+    _ name: String, _ zone: TimeZone, at date: Date, seenFrom now: Date, style: ClockStyle
   ) -> String {
     let offset = offset(of: zone, at: date)
-    let start = "\(style.time(date, in: zone)) \(name), \(style.day(date, in: zone))"
+    let start = "\(style.time(date, in: zone)) \(name), \(style.day(date, in: zone, seenFrom: now))"
     // The narrow space before AM and PM does not survive every program.
     return (name == offset ? start : "\(start) (\(offset))")
       .replacing("\u{202F}", with: " ")

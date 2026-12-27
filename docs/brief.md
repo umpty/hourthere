@@ -42,7 +42,8 @@ Swift, because it is an application for macOS only that has to feel like a part 
 - A panel with all places, their difference, and the change of it.
 - A slider and a field for another time and day.
 - Copying one time or all of them.
-- 6,369 cities and every time zone of macOS, found by name, other names, country or short name, without a network.
+- 8,180 cities and every time zone of macOS, found by name, other names in many languages, country, region, short name or offset, without a network.
+- A shortcut that opens the panel from every program, none by default.
 - Opening at login.
 
 ## Non goals
@@ -50,7 +51,6 @@ Swift, because it is an application for macOS only that has to feel like a part 
 - Calendars, meetings, weather, sunrise.
 - Own formats for each place.
 - Analogue faces, widgets, colours.
-- A shortcut for the whole system.
 - Replacing the clock of macOS, which cannot be hidden.
 
 ## Worst faults
@@ -63,6 +63,7 @@ Swift, because it is an application for macOS only that has to feel like a part 
 | The Mac wakes from sleep | `a_wake_that_comes_too_early_or_too_late_is_put_right` |
 | A second behind the clock of the Mac | `changes_at_the_minute_itself`, and the lag of 60 seconds in `live/main.swift` |
 | Waking each second for nothing | `wakes_once_a_minute_without_seconds`, `never_wakes_when_nothing_is_shown`, and the wakes in `live/main.swift` |
+| Another place is added than the one that was typed | `every_city_finds_itself_first`, `every_country_finds_itself_first`, `return_adds_the_place_that_stands_first` |
 | The chosen time is taken for the present | `looks_at_another_moment_without_touching_the_menu_bar` |
 
 ## Updates

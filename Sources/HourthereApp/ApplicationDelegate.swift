@@ -9,7 +9,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
     around: Surroundings(
       now: { Date() }, zone: { .autoupdatingCurrent }, locale: { .autoupdatingCurrent },
       alarm: WallAlarm(), clipboard: SystemClipboard(pasteboard: .general),
-      login: SystemLoginItem()))
+      login: SystemLoginItem(), hotKeys: CarbonHotKeys(),
+      character: { KeyboardMap.current.character(for: $0) }))
   private var statusItem: NSStatusItem?
   private var events: SystemEvents?
 
@@ -28,6 +29,10 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
       changed: { clock.refresh() }, displaySlept: { clock.isDisplayAsleep = $0 })
     show(clock.menuBar)
     application.presenceChanged = { NSApp.setActivationPolicy($0 ? .regular : .accessory) }
+    application.panelRequested = { [weak self] in
+      guard let self, let button = statusItem?.button else { return }
+      application.panel.toggle(at: button, click: nil)
+    }
     application.askForFront = Self.askForFront
     application.start()
   }

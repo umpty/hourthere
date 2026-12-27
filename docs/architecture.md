@@ -42,7 +42,11 @@ The list of cities is part of the program and is only read while somebody search
 
 **Another moment.** The slider covers one day at home, from its first to its last quarter of an hour in time that really passes. So the hour that does not exist in spring cannot be chosen, and the hour that comes twice in autumn is there twice. The menu bar stays in the present, and closing the panel ends it.
 
-**A changing difference.** The difference is looked at for each of the next 14 days. One that is another a day later still is announced with the date at home on which it starts. Zones that change in the same night differ for an hour or a few, and that is left out.
+**A search.** First everything that has the name itself: an offset from UTC or a short name of a time, then cities, countries and regions, each larger city first. When a name means several of these, one of each comes before the rest. After that other names, names that start with the text, and names of which every word fits. Case, accents, spaces, hyphens and apostrophes do not count.
+
+**The shortcut.** It is registered with Carbon, the only public way that needs no permission. macOS refuses one that another program holds, and the settings say so.
+
+**A changing difference.** The difference is looked at for every hour of the next 14 days. One that lasts a day or longer is announced with the date at home on which it starts. Zones that change in the same night differ for an hour or a few, and that is left out.
 
 ## Threats
 
@@ -67,6 +71,7 @@ New rules for time zones come with macOS. A program that runs keeps those it sta
 | Processor in two minutes without seconds | under 0.1 s | `live/main.swift` |
 | Seconds behind the clock of the Mac | under 100 ms for 57 of 60 | `live/main.swift` |
 | Memory | under 60 MB | `live/main.swift` |
+| A search | under 100 ms | A build with optimization, on Apple silicon |
 | Disk image | under 3 MB | `make bundle` |
 
 ## Design tokens

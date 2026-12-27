@@ -5,6 +5,8 @@ package struct Preferences: Sendable, Equatable {
   package var hours = Hours.system
   package var showsSeconds = false
   package var date = DateDetail.off
+  /// Opens the panel from every program.
+  package var shortcut: Shortcut?
 
   package init() {}
 }
@@ -28,6 +30,7 @@ package final class PreferencesStore {
     static let hours = "hours"
     static let showsSeconds = "showsSeconds"
     static let date = "date"
+    static let shortcut = "shortcut"
   }
 
   /// One place, or nothing when it cannot be read.
@@ -60,6 +63,10 @@ package final class PreferencesStore {
     result.hours = choice(Key.hours) ?? result.hours
     result.date = choice(Key.date) ?? result.date
     result.showsSeconds = storage.object(forKey: Key.showsSeconds) as? Bool ?? result.showsSeconds
+    let shortcut = (storage.object(forKey: Key.shortcut) as? Data).flatMap {
+      try? JSONDecoder().decode(Shortcut.self, from: $0)
+    }
+    result.shortcut = shortcut.flatMap { $0.isUsable ? $0 : nil }
     current = result
   }
 
@@ -74,6 +81,7 @@ package final class PreferencesStore {
     storage.set(next.hours.rawValue, forKey: Key.hours)
     storage.set(next.date.rawValue, forKey: Key.date)
     storage.set(next.showsSeconds, forKey: Key.showsSeconds)
+    storage.set(next.shortcut.flatMap { try? JSONEncoder().encode($0) }, forKey: Key.shortcut)
     current = next
     changed()
   }

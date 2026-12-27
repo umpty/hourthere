@@ -20,10 +20,13 @@ type("tokyo")
 wait(1)
 picture("search")
 key(36)
+func plain(_ text: String) -> String { text.replacingOccurrences(of: "\u{202F}", with: " ") }
 let hasTokyo =
-  waitFor { title() == "Tokyo \(clock("Asia/Tokyo", "HH:mm"))" || title().hasPrefix("Tokyo ") }
-  != nil
-check("typing and return add a place", hasTokyo, title())
+  waitFor {
+    // The mark for the day depends on the hour of the test.
+    plain(title()).hasPrefix("Tokyo \(clock("Asia/Tokyo", "h:mm a"))")
+  } != nil
+check("typing and return add the place with its time", hasTokyo, title())
 picture("settings")
 quit()
 
@@ -31,6 +34,11 @@ quit()
 let places =
   "[\(place("America/New_York", "New York", 1)),\(place("Asia/Tokyo", "Tokyo", 2)),\(place("Asia/Kathmandu", "Kathmandu", 3))]"
 set(places, seconds: false)
+// Control, option and T.
+let shortcut = Data(#"{"keyCode":17,"character":"t","modifiers":3}"#.utf8)
+run(
+  "/usr/bin/defaults", "write", identifier, "shortcut", "-data",
+  shortcut.map { String(format: "%02x", $0) }.joined())
 let start = ContinuousClock.now
 open()
 check("the times are in the menu bar", waitFor(20) { title().contains("New York") } != nil, title())
@@ -112,17 +120,46 @@ if isDark {
   exit(failures == 0 ? 0 : 1)
 }
 
+// The keyboard alone, while another program is in front.
+run("/usr/bin/open", "-a", "Finder")
+wait(1)
+key(17, [.maskControl, .maskAlternate])
+check("the shortcut opens the panel", waitFor(3) { !panel().isEmpty } != nil)
+let present = panelTexts()
+key(124)
+check("and the panel has the keyboard", waitFor(3) { panelTexts() != present } != nil)
+key(17, [.maskControl, .maskAlternate])
+check("the shortcut closes it again", waitFor(3) { panel().isEmpty } != nil)
+
 // The time zone of the Mac changes.
-let oldZone = TimeZone.current.identifier
-run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-settimezone", "Pacific/Kiritimati")
-let moved = waitFor(15) {
-  title().components(separatedBy: "\u{2212}").count == 4 || title().contains("\u{2212}")
+let zones = ["New York": "America/New_York", "Tokyo": "Asia/Tokyo", "Kathmandu": "Asia/Kathmandu"]
+func expectedTitle(seenFrom home: String) -> String {
+  let now = Date()
+  func day(_ zone: String) -> Date {
+    let parser = DateFormatter()
+    parser.timeZone = TimeZone(identifier: "UTC")
+    parser.dateFormat = "yyyy-MM-dd"
+    return parser.date(from: clock(zone, "yyyy-MM-dd", now)) ?? .distantPast
+  }
+  return ["New York", "Tokyo", "Kathmandu"].map { city in
+    let zone = zones[city] ?? ""
+    let ahead = Int((day(zone).timeIntervalSince(day(home)) / 86_400).rounded())
+    let mark = ahead == 0 ? "" : "\(ahead > 0 ? "+" : "\u{2212}")\(abs(ahead))"
+    return "\(city) \(clock(zone, "HH:mm", now))\(mark)"
+  }.joined(separator: "\u{2003}")
 }
-check(
-  "another time zone of the Mac moves the day marks at once", moved != nil,
-  "\(title()) \(moved ?? 0) ms")
-picture("other-zone")
-run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-settimezone", oldZone)
+let oldZone = TimeZone.current.identifier
+let marks = { (title: String) in title.filter { "+\u{2212}".contains($0) } }
+var seenMarks: Set<String> = []
+for zone in ["Pacific/Kiritimati", "Pacific/Pago_Pago", oldZone] {
+  run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-settimezone", zone)
+  let moved = waitFor(15) { title() == expectedTitle(seenFrom: zone) }
+  check(
+    "the Mac in \(zone) has the right marks at once", moved != nil, "\(title()) \(moved ?? 0) ms")
+  seenMarks.insert(marks(title()))
+  if zone != oldZone { picture("in-\(zone.split(separator: "/")[1])") }
+}
+check("the marks were different ones", seenMarks.count > 1, "\(seenMarks)")
 wait(2)
 
 if let process = running()?.processIdentifier, let used = measure(process, for: 120) {

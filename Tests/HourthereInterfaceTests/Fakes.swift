@@ -23,6 +23,7 @@ final class FakeMac: Alarm, Clipboard, LoginItem {
   var state = LoginState.off
   var refusal: LoginState?
   var hasOpenedSettings = false
+  let hotKeys = FakeHotKeys()
 
   init(_ now: Date, _ zone: String) throws {
     self.now = now
@@ -63,7 +64,36 @@ final class FakeMac: Alarm, Clipboard, LoginItem {
   var surroundings: Surroundings {
     Surroundings(
       now: { self.now }, zone: { self.zone }, locale: { self.locale }, alarm: self,
-      clipboard: self, login: self)
+      clipboard: self, login: self, hotKeys: hotKeys, character: { _ in "t" })
+  }
+}
+
+final class FakeHotKeys: HotKeys {
+  var changed: () -> Void = {}
+  var problem: ShortcutProblem?
+  private(set) var actions: [Shortcut: @MainActor () -> Void] = [:]
+
+  func register(_ shortcut: Shortcut, action: @escaping @MainActor () -> Void)
+    -> Result<HotKeyRegistration, ShortcutProblem>
+  {
+    if let problem { return .failure(problem) }
+    actions[shortcut] = action
+    return .success(HotKeyRegistration { [weak self] in self?.actions[shortcut] = nil })
+  }
+
+  private(set) var listening: Shortcut.Modifiers?
+  private(set) var heard: (@MainActor (UInt16, ShortcutProblem?) -> Void)?
+
+  func listen(
+    with modifiers: Shortcut.Modifiers,
+    heard: @escaping @MainActor (UInt16, ShortcutProblem?) -> Void
+  ) -> HotKeyRegistration {
+    listening = modifiers
+    self.heard = heard
+    return HotKeyRegistration { [weak self] in
+      self?.listening = nil
+      self?.heard = nil
+    }
   }
 }
 

@@ -106,19 +106,34 @@ struct WordsTests {
     let tokyo = try zone("Asia/Tokyo")
     let date = try moment("2026-12-27T15:30:00Z")
     #expect(
-      Words.message("Tokyo", tokyo, at: date, style: everyday) == "00:30 Tokyo, Mon 28 Dec (UTC+9)")
+      Words.message("Tokyo", tokyo, at: date, seenFrom: date, style: everyday)
+        == "00:30 Tokyo, Mon 28 Dec (UTC+9)")
     let twelve = ClockStyle(hours: .twelve, locale: american)
     #expect(
-      Words.message("Tokyo", tokyo, at: date, style: twelve)
+      Words.message("Tokyo", tokyo, at: date, seenFrom: date, style: twelve)
         == "12:30 AM Tokyo, Mon, Dec 28 (UTC+9)")
-    #expect(Words.message("UTC", .gmt, at: date, style: everyday) == "15:30 UTC, Sun 27 Dec")
+    #expect(
+      Words.message("UTC", .gmt, at: date, seenFrom: date, style: everyday)
+        == "15:30 UTC, Sun 27 Dec")
     // The hour that comes twice in autumn has two offsets.
     let amsterdam = try zone("Europe/Amsterdam")
     let twice = try ["2027-10-31T00:30:00Z", "2027-10-31T01:30:00Z"].map {
-      Words.message("Amsterdam", amsterdam, at: try moment($0), style: everyday)
+      Words.message(
+        "Amsterdam", amsterdam, at: try moment($0), seenFrom: try moment($0), style: everyday)
     }
     #expect(
       twice == ["02:30 Amsterdam, Sun 31 Oct (UTC+2)", "02:30 Amsterdam, Sun 31 Oct (UTC+1)"])
+  }
+
+  @Test func a_message_about_another_year_names_it() throws {
+    let tokyo = try zone("Asia/Tokyo")
+    let now = try moment("2026-12-27T12:00:00Z")
+    func message(_ date: String) throws -> String {
+      Words.message("Tokyo", tokyo, at: try moment(date), seenFrom: now, style: everyday)
+    }
+    #expect(try message("2035-12-28T14:00:00Z") == "23:00 Tokyo, Fri, 28 Dec 2035 (UTC+9)")
+    #expect(try message("2026-12-31T14:59:00Z") == "23:59 Tokyo, Thu 31 Dec (UTC+9)")
+    #expect(try message("2026-12-31T15:00:00Z") == "00:00 Tokyo, Fri, 1 Jan 2027 (UTC+9)")
   }
 
   @Test func names_a_zone_by_its_city() {

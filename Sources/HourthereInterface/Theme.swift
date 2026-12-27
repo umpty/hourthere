@@ -23,6 +23,7 @@ enum Theme {
     static let labelColumn: CGFloat = 128
     static let switchColumn: CGFloat = 72
     static let adder = CGSize(width: 320, height: 320)
+    static let shortcut: CGFloat = 128
     static let result: CGFloat = 40
     static let menuBarMark: CGFloat = 9
     static let icon = CGSize(width: 18, height: 16)
