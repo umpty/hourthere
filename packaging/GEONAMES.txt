@@ -1,0 +1,3 @@
+The list of cities is made from the files cities15000 and admin1CodesASCII of GeoNames, https://www.geonames.org,
+under the Creative Commons Attribution 4.0 License, https://creativecommons.org/licenses/by/4.0/.
+It was cut down to capitals and cities with at least 100,000 people, and to their names, countries, regions and time zones.

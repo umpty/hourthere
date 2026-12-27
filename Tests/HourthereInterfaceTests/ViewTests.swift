@@ -1,0 +1,130 @@
+import AppKit
+import HourthereCore
+import SwiftUI
+import Testing
+
+@testable import HourthereInterface
+
+@Suite(.serialized)
+struct ViewTests {
+  private static let actions = PanelActions(add: {}, settings: {}, quit: {})
+
+  private func panel(_ desk: Desk) -> PanelController {
+    let controller = PanelController(model: desk.clock, actions: Self.actions) {}
+    controller.view.setFrameSize(controller.sizeThatFits(in: NSSize(width: 1000, height: 2000)))
+    return controller
+  }
+
+  private func key(_ key: Int, _ modifiers: NSEvent.ModifierFlags = []) throws -> NSEvent {
+    let text = String(try #require(UnicodeScalar(key)))
+    return try #require(
+      NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0, windowNumber: 0,
+        context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false,
+        keyCode: 0))
+  }
+
+  @Test(arguments: [false, true])
+  func draws_the_panel(dark: Bool) throws {
+    let look = dark ? "dark" : "light"
+    let desk = try Desk(places: [york, tokyo, mumbai, kathmandu])
+    let window = Pictures.window(panel(desk).view, dark: dark)
+    #expect(window.frame.width == Theme.Size.panel)
+    try Pictures.draw(window, "panel-\(look)")
+    desk.clock.quarter = 60
+    desk.clock.copyAll()
+    try Pictures.draw(window, "panel-chosen-\(look)")
+  }
+
+  @Test func draws_the_panel_in_its_other_states() throws {
+    let empty = Pictures.window(panel(try Desk(places: [])).view)
+    try Pictures.draw(empty, "panel-empty")
+    let changing = try Desk(
+      "2027-03-16T21:07:00Z",
+      places: [york, mumbai, Place(zoneName: "Mars/Olympus", city: "Olympus Mons")]
+    ) {
+      $0.showsSeconds = true
+      $0.hours = .twelve
+    }
+    changing.mac.locale = Locale(identifier: "en_US")
+    changing.clock.refresh()
+    try Pictures.draw(Pictures.window(panel(changing).view), "panel-changing")
+    let many = (0..<20).map {
+      Place(
+        zoneName: "Asia/Tokyo", city: "Llanfairpwllgwyngyllgogerychwyrndrobwll \($0)",
+        label: "WWWWWWWWWWWWWWWWWWWWWWWW")
+    }
+    let full = Pictures.window(panel(try Desk(places: many)).view)
+    #expect(full.frame.height < 700)
+    try Pictures.draw(full, "panel-many")
+  }
+
+  @Test(arguments: [false, true])
+  func draws_the_settings(dark: Bool) throws {
+    let look = dark ? "dark" : "light"
+    let desk = try Desk(places: [york, tokyo, mumbai, kathmandu])
+    let window = desk.application.settings.window
+    window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+    for page in SettingsPage.allCases {
+      desk.application.settings.page = page
+      #expect(desk.application.settings.page == page)
+      try Pictures.draw(window, "settings-\(page.rawValue.lowercased())-\(look)")
+    }
+    #expect(!window.isVisible)
+  }
+
+  @Test(arguments: [("london", false), ("london", true), ("zzzz", false), ("", false)])
+  func draws_the_search(text: String, dark: Bool) throws {
+    let view = NSHostingView(rootView: AddView(clock: try Desk().clock, text: text) { _ in })
+    try Pictures.draw(Pictures.window(view, dark: dark), "add-\(text)-\(dark ? "dark" : "light")")
+  }
+
+  @Test func the_slider_keeps_to_the_day() throws {
+    let desk = try Desk("2027-03-28T12:00:00Z")
+    let window = Pictures.window(panel(desk).view)
+    let slider = try #require(window.contentView?.all(SteppingSlider.self).first)
+    #expect(slider.maxValue == 91)
+    slider.doubleValue = 8.3
+    slider.sendAction(slider.action, to: slider.target)
+    #expect(desk.clock.homeRow.time == "03:00")
+    slider.keyDown(with: try key(NSRightArrowFunctionKey))
+    #expect(desk.clock.homeRow.time == "03:15")
+    slider.keyDown(with: try key(NSLeftArrowFunctionKey, .shift))
+    #expect(desk.clock.homeRow.time == "01:15")
+    #expect(slider.accessibilityPerformIncrement() && slider.accessibilityPerformDecrement())
+    Pictures.settle(window)
+    #expect(slider.accessibilityValueDescription() == "01:15")
+    #expect(slider.accessibilityLabel() == "Time here")
+  }
+
+  @Test func the_panel_takes_keys_that_nothing_else_wants() throws {
+    let desk = try Desk()
+    var closed = 0
+    let controller = PanelController(model: desk.clock, actions: Self.actions) { closed += 1 }
+    controller.keyDown(with: try key(NSRightArrowFunctionKey))
+    #expect(desk.clock.homeRow.time == "16:45")
+    controller.keyDown(with: try key(NSRightArrowFunctionKey, .shift))
+    #expect(desk.clock.homeRow.time == "17:45")
+    controller.copy(nil)
+    #expect(desk.mac.clipboard?.hasPrefix("17:45 Amsterdam") == true)
+    controller.cancelOperation(nil)
+    #expect(closed == 1)
+  }
+
+  @Test func draws_the_face_as_a_template() throws {
+    let image = Face.image
+    #expect(image.isTemplate)
+    let view = NSImageView(image: image)
+    view.setFrameSize(NSSize(width: 18, height: 16))
+    try Pictures.draw(Pictures.window(view), "face")
+  }
+
+  @Test func has_the_shortcuts_of_every_program() {
+    let target = NSObject()
+    let main = Menus.main(settings: target, #selector(NSText.copy(_:)))
+    let keys = main.items.flatMap { $0.submenu?.items ?? [] }.map(\.keyEquivalent)
+    #expect(Set([",", "q", "z", "Z", "x", "c", "v", "a", "w"]).isSubset(of: keys))
+    let symbol = Menus.symbol(settings: target, #selector(NSText.copy(_:)))
+    #expect(symbol.items.map(\.title) == ["Settings…", "", "Quit Hourthere"])
+  }
+}

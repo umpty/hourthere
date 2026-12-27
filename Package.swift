@@ -12,47 +12,51 @@ let settings: [SwiftSetting] = [
   .enableUpcomingFeature("MemberImportVisibility"),
   .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
 ]
+let interfaceSettings = settings + [.defaultIsolation(MainActor.self)]
 
 let package = Package(
   name: "hourthere",
   platforms: [.macOS(.v15)],
   products: [
-    .library(
-      name: "Hourthere",
-      targets: ["Hourthere"]
-    ),
     .executable(
       name: "hourthere",
-      targets: ["HourthereCLI"]
-    ),
-  ],
-  dependencies: [
-    .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
-    .package(url: "https://github.com/apple/swift-system", from: "1.9.1"),
+      targets: ["HourthereApp"]
+    )
   ],
   targets: [
     .target(
-      name: "Hourthere",
+      name: "HourthereCore",
       swiftSettings: settings
+    ),
+    .target(
+      name: "HourthereInterface",
+      dependencies: ["HourthereCore"],
+      swiftSettings: interfaceSettings
+    ),
+    .target(
+      name: "HourthereSystem",
+      dependencies: ["HourthereInterface"],
+      swiftSettings: interfaceSettings
     ),
     .executableTarget(
-      name: "HourthereCLI",
-      dependencies: [
-        "Hourthere",
-        .product(name: "ArgumentParser", package: "swift-argument-parser"),
-        .product(name: "SystemPackage", package: "swift-system"),
-      ],
+      name: "HourthereApp",
+      dependencies: ["HourthereCore", "HourthereInterface", "HourthereSystem"],
+      swiftSettings: interfaceSettings
+    ),
+    .testTarget(
+      name: "HourthereCoreTests",
+      dependencies: ["HourthereCore"],
       swiftSettings: settings
     ),
     .testTarget(
-      name: "HourthereTests",
-      dependencies: ["Hourthere"],
-      swiftSettings: settings
+      name: "HourthereInterfaceTests",
+      dependencies: ["HourthereCore", "HourthereInterface"],
+      swiftSettings: interfaceSettings
     ),
     .testTarget(
-      name: "HourthereCLITests",
-      dependencies: ["HourthereCLI"],
-      swiftSettings: settings
+      name: "HourthereSystemTests",
+      dependencies: ["HourthereSystem", "HourthereApp"],
+      swiftSettings: interfaceSettings
     ),
   ],
   swiftLanguageModes: [.v6]

@@ -1,0 +1,35 @@
+import AppKit
+package import HourthereCore
+
+/// Connects the parts.
+package final class Application {
+  package let clock: ClockModel
+  package let settings: SettingsWindow
+  package private(set) lazy var panel = Panel(model: clock, actions: actions)
+  private let store: PreferencesStore
+
+  package init(storage: any PreferencesStorage, around: Surroundings) {
+    store = PreferencesStore(storage: storage)
+    clock = ClockModel(store: store, around: around)
+    settings = SettingsWindow(clock: clock, login: LoginModel(item: around.login))
+  }
+
+  private var actions: PanelActions {
+    PanelActions(
+      add: { [weak self] in self?.showSettings(.places, addsPlace: true) },
+      settings: { [weak self] in self?.showSettings(nil) },
+      quit: { NSApp.terminate(nil) })
+  }
+
+  /// The first time there is nothing to see yet, so it asks for a place.
+  package func start() {
+    let isNew = store.isNew
+    clock.refresh()
+    if isNew { showSettings(.places, addsPlace: true) }
+  }
+
+  package func showSettings(_ page: SettingsPage?, addsPlace: Bool = false) {
+    if panel.isShown { panel.close() }
+    settings.show(page, addsPlace: addsPlace)
+  }
+}
