@@ -14,6 +14,9 @@ enum OtherNames {
     "IE": ["Eire"], "CH": ["Schweiz", "Suisse", "Svizzera"], "LK": ["Ceylon"], "IR": ["Persia"],
   ]
 
+  /// What nearly everybody means who types it, although a city elsewhere is written almost the same.
+  static let meant = ["bali": "denpasar"]
+
   /// Old names that macOS still lists. Under them the city itself is meant, which has a new one.
   static let formerZones: Set = [
     "America/Godthab", "Asia/Calcutta", "Asia/Katmandu", "Asia/Rangoon", "Europe/Kiev",

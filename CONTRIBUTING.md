@@ -33,6 +33,14 @@ swiftc -package-name hourthere -o .build/cities tools/cities/main.swift Sources/
 .build/cities cities15000.txt admin1CodesASCII.txt > Sources/HourthereCore/CityList.swift
 ```
 
+## Old names of time zones
+
+`Sources/HourthereCore/ZoneLinks.swift` has the lines of the file `backward` in the [time zone database](https://www.iana.org/time-zones), old name first:
+
+```sh
+awk '/^Link/ {print "    " $3 " " $2}' backward | sort
+```
+
 ## Live tests
 
 `live/run.sh` installs the disk image and uses it with real keys and a real mouse. It sets the clock and the time zone of the machine, so it only runs on a worker of GitHub, in `live.yml`. Its pictures are an artifact of the run.

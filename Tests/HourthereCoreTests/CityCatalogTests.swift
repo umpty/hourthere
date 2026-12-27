@@ -12,11 +12,15 @@ struct CityCatalogTests {
     let name: String
     let country: String
     let zone: String
+    let region: String
+    let code: String
   }
 
   private static let lines = CityList.text.split(separator: "\n").map { line in
     let parts = line.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
-    return Line(name: parts[0], country: parts[1], zone: parts[4])
+    return Line(
+      name: parts[0], country: parts[1], zone: parts[4],
+      region: parts[2].hasPrefix("-") ? "" : parts[2], code: parts[3])
   }
 
   @Test(arguments: [
@@ -149,11 +153,70 @@ struct CityCatalogTests {
     #expect(CityCatalog.offset(text) == nil)
   }
 
-  @Test func finds_every_zone_of_macos() {
-    let missing = TimeZone.knownTimeZoneIdentifiers.filter { name in
-      name.contains("/") && catalog.search(name, limit: 1).first?.zoneName != name
+  private func hasSameTime(_ first: String?, _ second: String) throws -> Bool {
+    let zones = (first.flatMap { TimeZone(identifier: $0) }, TimeZone(identifier: second))
+    guard let found = zones.0, let wanted = zones.1 else { return false }
+    let start = try moment("2027-01-01T00:00:00Z")
+    return (0..<53).allSatisfy {
+      let date = start.addingTimeInterval(Double($0) * 7 * 86_400)
+      return found.secondsFromGMT(for: date) == wanted.secondsFromGMT(for: date)
     }
-    #expect(missing.isEmpty)
+  }
+
+  /// Every name in the tables of the time zone database, of today and of before.
+  @Test func finds_every_name_of_a_zone() throws {
+    let table = try String(contentsOfFile: "/usr/share/zoneinfo/zone.tab", encoding: .utf8)
+    let present = table.split(separator: "\n").filter { !$0.hasPrefix("#") }
+      .map { String($0.split(separator: "\t")[2]) }
+    #expect(present.count == 418)
+    let former = ZoneLinks.text.split(separator: "\n").map { String($0.split(separator: " ")[0]) }
+    #expect(former.count > 200)
+    var wrong: [String] = []
+    for name in Set(present + former + TimeZone.knownTimeZoneIdentifiers) where name.contains("/") {
+      for text in [name, name.lowercased()] {
+        let first = catalog.search(text, limit: 1).first?.zoneName
+        if try !hasSameTime(first, name) { wrong.append("\(text): \(first ?? "nothing")") }
+      }
+    }
+    #expect(wrong.isEmpty)
+  }
+
+  @Test(arguments: [
+    ("Asia/Kolkata", "Kolkata"), ("Asia/Calcutta", "Kolkata"), ("US/Pacific", "Los Angeles"),
+    ("us/eastern", "New York"), ("Europe/Kiev", "Kyiv"), ("GB-Eire", "London"),
+    ("America/Buenos_Aires", "Buenos Aires"), ("PRC", "Shanghai"), ("W-SU", "Moscow"),
+  ])
+  func an_old_name_of_a_zone_gives_the_city_of_today(name: String, city: String) {
+    #expect(catalog.search(name).first?.city == city)
+  }
+
+  @Test func every_city_with_its_state_finds_itself_first() {
+    var wrong: [String] = []
+    for line in Self.lines where !line.code.isEmpty {
+      for text in ["\(line.name), \(line.code)", "\(line.name) \(line.region)"] {
+        let first = catalog.search(text, limit: 1).first
+        if first?.city != line.name || first?.area.hasPrefix("\(line.region), ") != true {
+          wrong.append("\(text): \(first?.id ?? "nothing")")
+        }
+      }
+    }
+    #expect(wrong.isEmpty)
+  }
+
+  @Test(arguments: [
+    ("Ontario, CA", "Ontario", "America/Los_Angeles"),
+    ("Vancouver, CA", "Vancouver", "America/Vancouver"),
+    ("Vancouver, WA", "Vancouver", "America/Los_Angeles"),
+    ("bombay, india", "Mumbai", "Asia/Kolkata"),
+    ("portland, maine, usa", "Portland", "America/New_York"),
+    ("london, on, canada", "London", "America/Toronto"),
+    ("Birmingham, AL", "Birmingham", "America/Chicago"),
+    ("Birmingham, UK", "Birmingham", "Europe/London"),
+    ("Bali", "Denpasar", "Asia/Makassar"), ("Bāli", "Bāli", "Asia/Kolkata"),
+  ])
+  func a_city_with_what_is_around_it(text: String, city: String, zone: String) {
+    let first = catalog.search(text).first
+    #expect(first?.city == city && first?.zoneName == zone)
   }
 
   @Test func every_short_name_of_a_time_has_a_place() {
