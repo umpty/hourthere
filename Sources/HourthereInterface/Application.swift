@@ -4,14 +4,15 @@ package import HourthereCore
 /// Connects the parts.
 package final class Application {
   package let clock: ClockModel
-  package let settings: SettingsWindow
+  package private(set) lazy var settings = SettingsWindow(clock: clock, login: login)
   package private(set) lazy var panel = Panel(model: clock, actions: actions)
   private let store: PreferencesStore
+  private let login: LoginModel
 
   package init(storage: any PreferencesStorage, around: Surroundings) {
     store = PreferencesStore(storage: storage)
     clock = ClockModel(store: store, around: around)
-    settings = SettingsWindow(clock: clock, login: LoginModel(item: around.login))
+    login = LoginModel(item: around.login)
   }
 
   private var actions: PanelActions {

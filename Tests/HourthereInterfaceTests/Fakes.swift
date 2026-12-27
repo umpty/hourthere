@@ -15,7 +15,7 @@ final class MemoryStorage: PreferencesStorage {
 final class FakeMac: Alarm, Clipboard, LoginItem {
   var now: Date
   var zone: TimeZone
-  var locale = Locale(identifier: "en_GB")
+  var locale = british
   private(set) var planned: (date: Date, action: @MainActor () -> Void)?
   private(set) var wakes = 0
   var clipboard: String?
@@ -67,6 +67,7 @@ final class FakeMac: Alarm, Clipboard, LoginItem {
   }
 }
 
+let british = Locale(identifier: "en_GB")
 let york = Place(
   zoneName: "America/New_York", city: "New York", area: "New York, United States", label: "NYC")
 let tokyo = Place(zoneName: "Asia/Tokyo", city: "Tokyo", area: "Japan")

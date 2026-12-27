@@ -134,8 +134,8 @@ struct DifferenceTests {
 
   @Test func is_silent_about_zones_that_change_in_the_same_night() throws {
     let (york, chicago) = (try zone("America/New_York"), try zone("America/Chicago"))
-    let start = try moment("2027-03-13T00:00:00Z")
-    // For the hour between the two changes itself the difference is another one.
+    let start = try moment("2027-03-13T07:30:00Z")
+    // A day later is within the hour between the two changes.
     #expect(Shift.next(of: chicago, to: york, after: start) == nil)
     #expect(
       Shift.next(

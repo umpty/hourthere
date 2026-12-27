@@ -7,6 +7,7 @@ import Testing
 
 @Suite(.serialized)
 struct ViewTests {
+  private static let catalog = CityCatalog(locale: british)
   private static let actions = PanelActions(add: {}, settings: {}, quit: {})
 
   private func panel(_ desk: Desk) -> PanelController {
@@ -75,7 +76,8 @@ struct ViewTests {
 
   @Test(arguments: [("london", false), ("london", true), ("zzzz", false), ("", false)])
   func draws_the_search(text: String, dark: Bool) throws {
-    let view = NSHostingView(rootView: AddView(clock: try Desk().clock, text: text) { _ in })
+    let view = NSHostingView(
+      rootView: AddView(clock: try Desk().clock, catalog: Self.catalog, text: text) { _ in })
     try Pictures.draw(Pictures.window(view, dark: dark), "add-\(text)-\(dark ? "dark" : "light")")
   }
 
@@ -95,6 +97,16 @@ struct ViewTests {
     Pictures.settle(window)
     #expect(slider.accessibilityValueDescription() == "01:15")
     #expect(slider.accessibilityLabel() == "Time here")
+  }
+
+  @Test func the_arrow_keys_belong_to_the_time_at_first() throws {
+    let desk = try Desk()
+    let controller = panel(desk)
+    let window = Pictures.window(controller.view)
+    controller.takeKeys()
+    #expect(window.firstResponder === controller)
+    window.firstResponder?.keyDown(with: try key(NSRightArrowFunctionKey))
+    #expect(desk.clock.homeRow.time == "16:45")
   }
 
   @Test func the_panel_takes_keys_that_nothing_else_wants() throws {

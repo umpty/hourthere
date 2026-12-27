@@ -152,6 +152,8 @@ func open() {
 func quit() {
   running()?.terminate()
   check("it quits", waitFor { running() == nil } != nil)
+  if let running = running() { kill(running.processIdentifier, SIGKILL) }
+  wait(0.5)
   knownItem = nil
 }
 
@@ -245,8 +247,14 @@ check("a click on the symbol closes it, and it stays closed", panel().isEmpty)
 clickItem(.right)
 wait(1)
 picture("menu")
-key(53)
+// Made keys only reach an open menu this way.
+run("/usr/bin/osascript", "-e", "tell application \"System Events\" to key code 53")
 wait(0.5)
+if isDark {
+  quit()
+  print(failures == 0 ? "all right" : "\(failures) wrong")
+  exit(failures == 0 ? 0 : 1)
+}
 
 // The time zone of the Mac changes.
 let oldZone = TimeZone.current.identifier
@@ -257,6 +265,7 @@ let moved = waitFor(15) {
 check(
   "another time zone of the Mac moves the day marks at once", moved != nil,
   "\(title()) \(moved ?? 0) ms")
+picture("other-zone")
 run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-settimezone", oldZone)
 wait(2)
 
@@ -297,31 +306,29 @@ if let process = running()?.processIdentifier, let used = measure(process, for: 
 quit()
 
 // The clock of the Mac is put just before the change to summer time, and back.
-if !isDark {
-  set("[\(place("Europe/Amsterdam", "Amsterdam", 1))]", seconds: false)
-  open()
-  check(
-    "Amsterdam is in the menu bar", waitFor(20) { title().contains("Amsterdam") } != nil, title())
-  run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-setusingnetworktime", "off")
-  wait(1)
-  let real = Date()
-  let began = ContinuousClock.now
-  run("/usr/bin/sudo", "/bin/date", "-u", "032800592027.50")
-  let jumped = waitFor(5) { title().contains("01:59") }
-  check("the menu bar follows when the clock is set", jumped != nil, "\(title()) \(jumped ?? 0) ms")
-  let changed = waitFor(20) { title().contains("03:00") }
-  check(
-    "01:59 is followed by 03:00", changed != nil && Date().timeIntervalSince1970 < 1_806_195_602,
-    "\(title()) at \(clock("UTC", "HH:mm:ss.SSS"))")
-  let passed = (ContinuousClock.now - began) / .seconds(1)
-  run(
-    "/usr/bin/sudo", "/bin/date", "-u",
-    clock("UTC", "MMddHHmmyyyy.ss", real.addingTimeInterval(passed)))
-  run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-setusingnetworktime", "on")
-  let back = waitFor(5) { title().contains(clock("Europe/Amsterdam", "HH:mm")) }
-  check("and back again", back != nil, title())
-  quit()
-}
+set("[\(place("Europe/Amsterdam", "Amsterdam", 1))]", seconds: false)
+open()
+check(
+  "Amsterdam is in the menu bar", waitFor(20) { title().contains("Amsterdam") } != nil, title())
+run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-setusingnetworktime", "off")
+wait(1)
+let real = Date()
+let began = ContinuousClock.now
+run("/usr/bin/sudo", "/bin/date", "-u", "032800592027.50")
+let jumped = waitFor(5) { title().contains("01:59") }
+check("the menu bar follows when the clock is set", jumped != nil, "\(title()) \(jumped ?? 0) ms")
+let changed = waitFor(20) { title().contains("03:00") }
+check(
+  "01:59 is followed by 03:00", changed != nil && Date().timeIntervalSince1970 < 1_806_195_602,
+  "\(title()) at \(clock("UTC", "HH:mm:ss.SSS"))")
+let passed = (ContinuousClock.now - began) / .seconds(1)
+run(
+  "/usr/bin/sudo", "/bin/date", "-u",
+  clock("UTC", "MMddHHmmyyyy.ss", real.addingTimeInterval(passed)))
+run("/usr/bin/sudo", "/usr/sbin/systemsetup", "-setusingnetworktime", "on")
+let back = waitFor(5) { title().contains(clock("Europe/Amsterdam", "HH:mm")) }
+check("and back again", back != nil, title())
+quit()
 
 print(failures == 0 ? "all right" : "\(failures) wrong")
 exit(failures == 0 ? 0 : 1)

@@ -12,10 +12,12 @@ package struct AddView: View {
   @FocusState private var isFocused: Bool
 
   package init(
-    clock: ClockModel, text: String = "", add: @escaping (CityCatalog.Entry) -> Void
+    clock: ClockModel, catalog: CityCatalog? = nil, text: String = "",
+    add: @escaping (CityCatalog.Entry) -> Void
   ) {
     self.clock = clock
     self.add = add
+    _catalog = State(initialValue: catalog)
     _text = State(initialValue: text)
   }
 
@@ -29,17 +31,17 @@ package struct AddView: View {
         .padding(Theme.Space.medium)
       Divider()
       if results.isEmpty {
-        Text(text.isEmpty ? "" : "No results").foregroundStyle(.secondary)
+        Text(text.isEmpty || catalog == nil ? "" : "No results").foregroundStyle(.secondary)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
         list
       }
     }
     .frame(width: Theme.Size.adder.width, height: Theme.Size.adder.height)
-    .onAppear {
-      if catalog == nil { catalog = CityCatalog(locale: clock.style.locale) }
+    .onAppear { isFocused = true }
+    .task {
+      if catalog == nil { catalog = await CityCatalog.load(locale: clock.style.locale) }
       search()
-      isFocused = true
     }
     .onChange(of: text) { search() }
   }

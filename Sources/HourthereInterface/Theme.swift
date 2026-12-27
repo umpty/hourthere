@@ -36,5 +36,6 @@ enum Theme {
 
   enum Duration {
     static let copied = Swift.Duration.milliseconds(1200)
+    static let attempt = Swift.Duration.milliseconds(50)
   }
 }

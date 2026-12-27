@@ -14,6 +14,8 @@ package enum SettingsPage: String, CaseIterable, Sendable {
 }
 
 package final class SettingsWindow: NSObject, NSWindowDelegate {
+  private static let mostAttempts = 40
+
   package let window: NSWindow
   private let tabs = NSTabViewController()
   private let adding = Adding()
@@ -64,8 +66,20 @@ package final class SettingsWindow: NSObject, NSWindowDelegate {
     NSApp.activate()
     window.makeKeyAndOrderFront(nil)
     window.orderFrontRegardless()
-    // A popover needs a window that is on the screen.
-    if addsPlace { Task { adding.isOpen = true } }
+    Task {
+      await comeToFront()
+      // The search only gets the keyboard in a window that has it.
+      if addsPlace { adding.isOpen = true }
+    }
+  }
+
+  /// At the start and while the panel closes, macOS turns the first request to be in front down.
+  private func comeToFront() async {
+    for _ in 0..<Self.mostAttempts where window.isVisible && !NSApp.isActive {
+      NSRunningApplication.current.activate(options: .activateAllWindows)
+      try? await Task.sleep(for: Theme.Duration.attempt)
+    }
+    if window.isVisible { window.makeKey() }
   }
 
   package func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { places.undo }

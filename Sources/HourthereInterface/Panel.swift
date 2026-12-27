@@ -5,19 +5,18 @@ package import SwiftUI
 package final class Panel: NSObject, NSPopoverDelegate {
   private let popover = NSPopover()
   private let model: ClockModel
+  private let actions: PanelActions
   private weak var button: NSStatusBarButton?
   /// The click that closed the panel. On the symbol the same click asks to open it again.
   private var closingClick: TimeInterval?
 
   package init(model: ClockModel, actions: PanelActions) {
     self.model = model
+    self.actions = actions
     super.init()
     popover.behavior = .transient
     popover.animates = false
     popover.delegate = self
-    popover.contentViewController = PanelController(model: model, actions: actions) {
-      [weak self] in self?.close()
-    }
   }
 
   package var isShown: Bool { popover.isShown }
@@ -28,9 +27,12 @@ package final class Panel: NSObject, NSPopoverDelegate {
     if let click, click == closingClick { return }
     self.button = button
     model.isPanelOpen = true
+    let controller = PanelController(model: model, actions: actions) { [weak self] in self?.close()
+    }
+    popover.contentViewController = controller
     NSApp.activate()
     popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-    popover.contentViewController?.view.host?.makeKey()
+    controller.takeKeys()
     // The button takes its highlight away when the click ends.
     Task { if popover.isShown { button.highlight(true) } }
   }
@@ -40,6 +42,8 @@ package final class Panel: NSObject, NSPopoverDelegate {
   package func popoverDidClose(_ notification: Notification) {
     closingClick = NSApp.currentEvent.flatMap { $0.type == .leftMouseDown ? $0.timestamp : nil }
     button?.highlight(false)
+    // A panel that nobody sees would be made again at every tick.
+    popover.contentViewController = nil
     model.isPanelOpen = false
   }
 }
@@ -58,6 +62,14 @@ package final class PanelController: NSHostingController<PanelView> {
 
   @available(*, unavailable)
   package required init?(coder: NSCoder) { nil }
+
+  package override var acceptsFirstResponder: Bool { true }
+
+  /// Without this the date gets the arrow keys first.
+  package func takeKeys() {
+    view.host?.makeKey()
+    view.host?.makeFirstResponder(self)
+  }
 
   package override func keyDown(with event: NSEvent) {
     guard let count = event.quarters, !model.rows.isEmpty else {

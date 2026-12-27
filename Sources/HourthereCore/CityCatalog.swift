@@ -72,6 +72,10 @@ package struct CityCatalog: Sendable {
     self.items = items
   }
 
+  /// Makes a catalog without holding up the interface.
+  @concurrent
+  package static func load(locale: Locale) async -> CityCatalog { CityCatalog(locale: locale) }
+
   /// The best matches first: names that start with the text, other names, countries, and larger cities before smaller.
   package func search(_ text: String) -> [Entry] {
     let words = Self.fold(String(text.prefix(80)))
@@ -82,7 +86,12 @@ package struct CityCatalog: Sendable {
       found[rank].append(item.entry)
     }
     var seen: Set<Entry> = []
-    return Array(found.joined().filter { seen.insert($0).inserted }.prefix(Self.mostResults))
+    var results: [Entry] = []
+    for entry in found.joined() where seen.insert(entry).inserted {
+      results.append(entry)
+      if results.count == Self.mostResults { break }
+    }
+    return results
   }
 
   private static func rank(_ item: Item, _ words: String) -> Int? {
@@ -108,7 +117,9 @@ package struct CityCatalog: Sendable {
   }
 
   private static func fold(_ text: String) -> String {
-    text.folding(
+    // Most names need no more than this, which is many times faster.
+    if text.utf8.allSatisfy({ $0 > 32 && $0 < 127 }) { return text.lowercased() }
+    return text.folding(
       options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil
     )
     .replacing("\u{2019}", with: "'").trimmingCharacters(in: .whitespacesAndNewlines)
