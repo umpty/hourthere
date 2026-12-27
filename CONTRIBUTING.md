@@ -53,6 +53,7 @@ HOURTHERE_SOAK=30 swift test --filter memory_stays_flat
 
 ## Deviations
 
+- `release.yml` is not the shared one. It ships the disk image and no archive with the program alone, because without its application the program cannot open at login.
 - Coverage is 80 percent. The symbol in the menu bar, the panel on the screen and opening at login are a thin shell that `make check` cannot run. The live tests cover the first two.
 - There is no Xcode project and no App Sandbox. The reasons are in [docs/brief.md](docs/brief.md#deviations).
 - `.github/platforms` has macOS only, because everything here builds on its frameworks.
