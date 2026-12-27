@@ -62,24 +62,12 @@ jobs:
         env:
           PACKAGES: ${{ needs.repo.outputs.packages }}
       - run: make toolchain
-      - run: make build
-      - run: make notices
+      - run: make bundle VERSION="${GITHUB_REF_NAME#v}"
       - if: ${{ strategy.job-index == 0 }}
         run: make sbom
       - run: |
-          mkdir -p dist
-          if [ ! -d dist/bin ]; then
-            exit 0
-          fi
-          for file in dist/bin/*; do
-            test -d "$file" || test "v$("$file" --version)" = "$GITHUB_REF_NAME"
-          done
-          dir="${GITHUB_REPOSITORY#*/}-$GITHUB_REF_NAME-$PLATFORM"
-          mv dist/bin "$dir"
-          cp README.md LICENSE NOTICES "$dir"
-          tar -czf "dist/$dir.tar.gz" "$dir"
-        env:
-          PLATFORM: ${{ matrix.platform }}
+          test "v$(dist/bin/hourthere --version)" = "$GITHUB_REF_NAME"
+          rm -r dist/bin
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-${{ matrix.platform }}

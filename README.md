@@ -4,11 +4,15 @@
 
 Shows the time in other time zones in the macOS menu bar, for people who work with other countries.
 
-Not released yet.
-
 ## Install and update
 
-Needs macOS 15 or newer. Open the disk image and drag hourthere to Applications. To update, quit hourthere first and do the same.
+Needs macOS 15 or newer, on Apple silicon or Intel. Get the disk image from the [latest release](https://github.com/umpty/hourthere/releases/latest), or in the terminal:
+
+```sh
+gh release download --repo umpty/hourthere --pattern '*.dmg'
+```
+
+Open it and drag hourthere to Applications. To update, quit hourthere first and do the same. Places and settings stay.
 
 The application is not signed with an Apple certificate. When the disk image was downloaded with a browser, macOS refuses the first start: open System Settings, Privacy & Security, and click Open Anyway.
 
@@ -46,6 +50,8 @@ Settings, General has 12 or 24 hours, seconds, the weekday or date in the menu b
 When the menu bar has no room, macOS hides the times. Open hourthere again from Applications for its settings, and choose fewer places or shorter labels.
 
 The rules of every time zone are those of macOS. hourthere opens no network connection and asks for no permission.
+
+Tried on Apple silicon with macOS 15, 26 and 27. Not tried yet: a Mac with an Intel processor, and a Mac that really slept.
 
 ## Development
 
