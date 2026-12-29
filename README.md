@@ -51,8 +51,6 @@ When the menu bar has no room, macOS hides the times. Open hourthere again from 
 
 The rules of every time zone are those of macOS. hourthere opens no network connection and asks for no permission.
 
-Tried on Apple silicon with macOS 15, 26 and 27. Not tried yet: a Mac with an Intel processor, and a Mac that really slept.
-
 ## Development
 
 ```sh
